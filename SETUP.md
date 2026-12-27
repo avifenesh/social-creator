@@ -4,10 +4,12 @@
 
 ## Get the release
 
-The installation request targets `v1.0.0` of [avifenesh/social-creator](https://github.com/avifenesh/social-creator). Use a fresh temporary directory. If the tag is already checked out, continue in its root. Otherwise use one of the following methods.
+For a new installation, open the [latest stable release](https://github.com/avifenesh/social-creator/releases/latest). Resolve its tag once and use that version throughout setup. An agent can also read `tag_name` from the [public release metadata](https://api.github.com/repos/avifenesh/social-creator/releases/latest) after checking that `draft` and `prerelease` are both false. If the release cannot be confirmed, report the problem. Do not substitute the default branch, a prerelease or an unrelated mirror.
 
-- With Git, run `git clone --depth 1 --branch v1.0.0 https://github.com/avifenesh/social-creator.git` and enter `social-creator`.
-- Without Git, download [the tagged source archive](https://github.com/avifenesh/social-creator/archive/refs/tags/v1.0.0.zip) and extract it to a new folder. Enter the folder containing `install.py` and this document.
+- With Git, replace `TAG` with the exact release tag in `git clone --depth 1 --branch TAG https://github.com/avifenesh/social-creator.git`. Enter the new folder and check that `git tag --points-at HEAD` includes that tag.
+- Without Git, use the release’s **Source code (zip)** link. Verify that the GitHub archive URL names the chosen tag, then extract into a fresh directory. Enter the folder containing `install.py` and this document.
+
+If you have already fetched the verified release, use its own setup instructions. Review the scripts and manifest, then run the installer. Report the resolved tag on success. An existing installation from another release requires its own migration. Preserve the installation and user files if the installer reports a conflict.
 
 There is no login requirement for the public source. Check the available disk space and review the scripts before executing them. Use the current agent’s row below. Keep this repository separate from client projects. A normal install does not require administrator access. Leave OS prompts and decisions on additional access to the user.
 

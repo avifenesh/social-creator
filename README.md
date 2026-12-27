@@ -2,14 +2,14 @@
 
 Turn a folder of clips, brand references and feedback into an editable Reel, carousel or Facebook post. Seven skills help an agent compare takes, record why it kept a shot, edit the footage and check the finished draft.
 
-[מדריך בעברית עם בקשת התקנה להעתקה](https://avifenesh.github.io/social-creator/) · [PDF](docs/social-guide-he.pdf) · [בקשת התקנה להעתקה](prompt-he.txt) · [Setup details](SETUP.md)
+[יצירת תוכן עם סוכן AI](https://avifenesh.github.io/social-creator/) · [PDF](docs/social-guide-he.pdf) · [בקשת התקנה להעתקה](prompt-he.txt) · [Setup details](SETUP.md)
 
 ## התקנה בבקשה אחת
 
-פותחים במחשב סוכן עם גישה לקבצים ולהרצת פקודות, למשל Codex או Claude Code. מעתיקים את הבקשה הבאה לשיחה. הסוכן יוריד את הערכה ישירות מ־GitHub ויבדוק אותה עם קובצי דוגמה. אין צורך להוריד קובץ מראש.
+פותחים במחשב סוכן עם גישה לקבצים ולהרצת פקודות, למשל Codex או Claude Code. מעתיקים את הבקשה הבאה לשיחה. הסוכן יוריד את הגרסה היציבה האחרונה מ־GitHub ויבדוק אותה עם קובצי דוגמה. אין צורך להוריד קובץ מראש.
 
 ```text
-התקן את Social Creator לסוכן הזה במחשב שלי מתוך https://github.com/avifenesh/social-creator בגרסה v1.0.0. הורד את הגרסה לתיקייה חדשה, בדוק את קובצי ההתקנה ופעל לפי SETUP.md להתקנה מלאה בחשבון המשתמש שלי. שמור על הקבצים וההגדרות הקיימים. אל תעלה חומרים, תחבר חשבונות, תשלם או תפרסם. בדוק את כל שבע המיומנויות, הרץ את בדיקות העריכה והצג לי את הכרטיס בעברית ואת הסרטון לדוגמה. דווח בעברית מה עובד ומה חסר.
+התקן את Social Creator לסוכן הזה במחשב שלי. פתח את https://github.com/avifenesh/social-creator/releases/latest ובדוק מהי הגרסה היציבה האחרונה. הורד אותה לתיקייה חדשה, ודא שתג הגרסה תואם, בדוק את קובצי ההתקנה ופעל לפי SETUP.md להתקנה מלאה בחשבון שלי. שמור על הקבצים וההגדרות שלי. אל תעלה חומרים, תחבר חשבונות, תשלם או תפרסם. בדוק את שבע המיומנויות והצג את הכרטיס בעברית ואת סרטון הבדיקה. דווח בעברית איזו גרסה הותקנה, מה עובד ומה חסר.
 ```
 
 בסיום אמורים להופיע כרטיס בעברית וסרטון שקט של שתי שניות. אם רשימת המיומנויות עוד לא התעדכנה, פתחו שיחה חדשה באותו סוכן. אפשר לבקש התקנה בסיסית באמצעות `--profile core` כדי להתחיל בלי להוריד מודלים.
@@ -19,7 +19,7 @@ Turn a folder of clips, brand references and feedback into an editable Reel, car
 Paste this into a desktop agent that can download files and run local commands. The agent handles setup. A browser-only chat cannot install software on your computer.
 
 ```text
-Install Social Creator for this agent on my computer from https://github.com/avifenesh/social-creator at tag v1.0.0. Fetch that version into a new folder, inspect the setup files and follow SETUP.md for a full installation under my user account. Preserve existing files and settings. Do not upload my material, connect accounts, spend money or publish. Verify all seven skills, run the editing checks, show me the Hebrew sample card and video, and report what works and what is missing.
+Install Social Creator for this agent on my computer. Resolve the latest stable release at https://github.com/avifenesh/social-creator/releases/latest and download its source to a new folder. Verify the tag matches, inspect the installer and follow that release’s SETUP.md for a full installation under my user account. Preserve my files and settings. Do not upload material, connect accounts, spend money or publish. Verify all seven skills, show me the Hebrew sample card and test video, and report the installed version, what works and what is missing.
 ```
 
 The setup writes to your user account. It renders a Hebrew card and a silent two-second video, imports both and checks a sample edit. Ask to see the installation report if any component is missing. A fresh chat may be needed for skill discovery.

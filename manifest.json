@@ -1,5 +1,5 @@
 {
-  "SETUP.md": "2878047e7b4c24092ca510cd6fceee6907d7f16790b5e6ad0a93a50f554ed5e2",
+  "SETUP.md": "b47db3c68edc2c806dfa220be960b71110b0a47b94b2fc0cb9199936c51ec0f9",
   "app/assets.json": "65dae6dca2adb05732d7dbea3d1871090a618de3c7dc566666ba1c95eacc00df",
   "app/ffmpeg.json": "6c26b95e3bf86da923502e4baf54e4ad3a6cdb8d4221e6bbb6a84be4d4b1eef4",
   "app/fonts/Plex-LICENSE.txt": "4f1931d64d9f7d035c7f03707650e2620ac1f6208bd9941c043f0db311a8130e",
@@ -123,8 +123,8 @@
   "app/vendor/ffmpeg-skill/templates/youtube-shorts.json": "883c5e6fb7660f50068a46986ef0d0a1f9471c4657e529cc4a22dbc9106c943e",
   "app/vendor/ffmpeg-skill/templates/youtube.json": "aad2a9f7ec6a262d6fc7ee4fe3ea7aa531d6c26907f26a7577227d58ef12a716",
   "install.py": "c81cb3e32736623ddf0225339cdf457e135e6a46f54b40b0d59606f2e3a5f5d5",
-  "prompt-en.txt": "50460884f6c2569658c4623ce44da5902c6eca0ff68fbe1f30426743cf8cff4a",
-  "prompt-he.txt": "599a2bcedbcb4db03dcc0af7e03202d45568da52c4dbb6c6ccb41b680e1adfce",
+  "prompt-en.txt": "dccde1abf8140d59107ef78b3e707c932f90f510bd8186f4e90eced5be085a1e",
+  "prompt-he.txt": "f9b7827fa0cc8fde7e69a2067694225a5f4dce801a1318efb5850c835385b213",
   "setup.ps1": "a2df53d8c4b42af1658e85d8be88bf939c596e59ba24182465b42d20ce98a5b3",
   "setup.sh": "8e8b9e59caf12a5df52d448cc5eaacc16800d137e409b7bb75d39285e383f700"
 }
