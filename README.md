@@ -2,7 +2,7 @@
 
 Turn a folder of clips, brand references and feedback into an editable Reel, carousel or Facebook post. Seven skills help an agent compare takes, record why it kept a shot, edit the footage and check the finished draft.
 
-[מדריך בעברית](docs/social-guide-he.pdf) · [בקשת התקנה להעתקה](prompt-he.txt) · [Setup details](SETUP.md)
+[מדריך בעברית עם בקשת התקנה להעתקה](https://avifenesh.github.io/social-creator/) · [PDF](docs/social-guide-he.pdf) · [בקשת התקנה להעתקה](prompt-he.txt) · [Setup details](SETUP.md)
 
 ## התקנה בבקשה אחת
 
