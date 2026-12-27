@@ -455,7 +455,7 @@ h1 > span {
   text-underline-offset: 4px;
 }
 
-/* The same six photographs drive the reel, shot list and cover choices. */
+/* Each shot is a crop of the same contact sheet. */
 .demo {
   position: relative;
   isolation: isolate;
@@ -476,8 +476,7 @@ h1 > span {
   width: 100%;
   height: 100%;
 }
-.pic-0,
-.pic-3 {
+.pic-0 {
   --x: 0.45%;
 }
 .pic-1,
@@ -488,7 +487,6 @@ h1 > span {
 .pic-5 {
   --x: 96%;
 }
-.pic-3,
 .pic-4,
 .pic-5 {
   --y: 89%;
@@ -617,7 +615,7 @@ h1 > span {
 }
 [data-shot='0'] .pic-5,
 [data-shot='1'] .pic-4,
-[data-shot='2'] .pic-3 {
+[data-shot='2'] .closing {
   visibility: visible;
 }
 .toggle {
@@ -642,6 +640,13 @@ h1 > span {
 .toggle span svg {
   width: 43%;
   height: 43%;
+}
+/* Leave the product and the caption unobstructed on the closing shot. */
+[data-shot='2'] .toggle span {
+  place-self: start;
+  width: 13%;
+  min-width: 22px;
+  margin: 5%;
 }
 .toggle:hover span {
   transform: scale(1.09);
@@ -972,7 +977,24 @@ article h3:focus {
   --y: 12%;
 }
 .beats .frame {
-  --y: 82%;
+  aspect-ratio: 4 / 5;
+  --y: 89%;
+}
+.beats .closing {
+  position: relative;
+}
+.stills .closing,
+.beats .closing {
+  --y: 10%;
+  container-type: inline-size;
+}
+.closing span {
+  position: absolute;
+  top: 17%;
+  inset-inline: 0;
+  text-align: center;
+  font: 400 max(11px, 7.6cqw) / 1.3 Heebo, sans-serif;
+  color: #402714;
 }
 .choices .i {
   display: none;
