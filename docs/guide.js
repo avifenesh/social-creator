@@ -12,7 +12,7 @@ const dark = matchMedia('(prefers-color-scheme: dark)');
 function theme(value) {
   document.documentElement.dataset.theme = value;
   themeButton.setAttribute('aria-label', value === 'dark' ? 'מעבר למצב בהיר' : 'מעבר למצב כהה');
-  one('meta[name="theme-color"]').content = value === 'dark' ? '#1d1c1a' : '#faf8f3';
+  one('meta[name="theme-color"]').content = value === 'dark' ? '#191715' : '#fbfaf7';
 }
 function defaultTheme() {
   let saved;

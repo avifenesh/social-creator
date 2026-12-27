@@ -1,58 +1,30 @@
 @font-face {
-  font-family: Plex;
-  src: url('fonts/ibm-plex-sans-hebrew-hebrew-400-normal.woff2') format('woff2');
-  font-weight: 400;
+  font-family: Heebo;
+  src: url('fonts/heebo-hebrew-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F;
 }
 @font-face {
-  font-family: Plex;
-  src: url('fonts/ibm-plex-sans-hebrew-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
+  font-family: Heebo;
+  src: url('fonts/heebo-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: swap;
-  unicode-range: U+0000-00ff, U+2000-206F, U+20AC, U+2190-21ff;
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21ff;
 }
 @font-face {
-  font-family: Plex;
-  src: url('fonts/ibm-plex-sans-hebrew-hebrew-500-normal.woff2') format('woff2');
-  font-weight: 500;
+  font-family: Fredoka;
+  src: url('fonts/fredoka-hebrew-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
   font-display: swap;
   unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F;
 }
 @font-face {
-  font-family: Plex;
-  src: url('fonts/ibm-plex-sans-hebrew-latin-500-normal.woff2') format('woff2');
-  font-weight: 500;
+  font-family: Fredoka;
+  src: url('fonts/fredoka-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
   font-display: swap;
-  unicode-range: U+0000-00ff, U+2000-206F, U+20AC, U+2190-21ff;
-}
-@font-face {
-  font-family: Plex;
-  src: url('fonts/ibm-plex-sans-hebrew-hebrew-600-normal.woff2') format('woff2');
-  font-weight: 600;
-  font-display: swap;
-  unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F;
-}
-@font-face {
-  font-family: Plex;
-  src: url('fonts/ibm-plex-sans-hebrew-latin-600-normal.woff2') format('woff2');
-  font-weight: 600;
-  font-display: swap;
-  unicode-range: U+0000-00ff, U+2000-206F, U+20AC, U+2190-21ff;
-}
-@font-face {
-  font-family: Plex;
-  src: url('fonts/ibm-plex-sans-hebrew-hebrew-700-normal.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-  unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F;
-}
-@font-face {
-  font-family: Plex;
-  src: url('fonts/ibm-plex-sans-hebrew-latin-700-normal.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-  unicode-range: U+0000-00ff, U+2000-206F, U+20AC, U+2190-21ff;
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21ff;
 }
 @font-face {
   font-family: Levin;
@@ -61,36 +33,43 @@
 }
 :root {
   color-scheme: light;
-  --bg: #faf8f3;
-  --band: #f2efe7;
+  --bg: #fbfaf7;
+  --band: #f4f0ea;
   --surface: #fffefa;
-  --ink: #211f1c;
-  --secondary: #534f49;
-  --subtle: #675f57;
-  --rule: #dad6cd;
-  --orange: #f55920;
-  --action: #d93f07;
-  --accent: #b53605;
-  --tint: #ffe3d1;
-  --focus: #077678;
-  --shadow: 0 10px 35px #5c38100c, 0 2px 5px #47270d06;
+  --ink: #302a25;
+  --secondary: #605851;
+  --subtle: #71665c;
+  --rule: #e3dcd3;
+  --pencil: #9d7058;
+  --action: #614c3e;
+  --on-action: #fffdfa;
+  --hover: #49382d;
+  --pale: #dcbfac;
+  --accent: #78503f;
+  --tint: #efe4da;
+  --focus: #496458;
+  --shadow: 0 10px 35px #5b412207, 0 2px 5px #47270d03;
   --wrap: min(85vw, 1216px);
   --bar: 84px;
   --easing: cubic-bezier(0.16, 1, 0.3, 1);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #1d1c1a;
-  --band: #252320;
-  --surface: #302d29;
-  --ink: #fffaf0;
-  --secondary: #e0dacf;
-  --subtle: #c1b9ae;
-  --rule: #48453f;
-  --orange: #ff713d;
-  --accent: #ff9464;
-  --tint: #57311f;
-  --focus: #8ce1d6;
+  --bg: #191715;
+  --band: #211e1b;
+  --surface: #2d2824;
+  --ink: #f4eee5;
+  --secondary: #d0c6bb;
+  --subtle: #bfb4a8;
+  --rule: #433c36;
+  --pencil: #cba48b;
+  --action: #d7c4ac;
+  --on-action: #241e19;
+  --hover: #e3d6c5;
+  --pale: #9b7662;
+  --accent: #dfbea9;
+  --tint: #3c3129;
+  --focus: #a8c2aa;
   --shadow: 0 12px 36px #0002;
 }
 * {
@@ -119,7 +98,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    400 18px/1.55 Plex,
+    400 18px/1.55 Heebo,
     Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -128,8 +107,8 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 ::selection {
-  color: #211f1c;
-  background: #ffbf95;
+  color: #302a25;
+  background: #ead9cc;
 }
 a {
   color: inherit;
@@ -180,12 +159,20 @@ h3,
 h4 {
   text-wrap: balance;
   line-height: 1.12;
-  font-weight: 700;
+  font-weight: 600;
 }
 h1,
 h2,
 h3 {
   letter-spacing: -0.035em;
+}
+h1,
+h2,
+article h3,
+.wordmark {
+  font-family: Fredoka, Heebo, sans-serif;
+  font-weight: 480;
+  letter-spacing: -0.015em;
 }
 h2 {
   font-size: clamp(2.25rem, 3.25vw, 3.05rem);
@@ -278,9 +265,9 @@ img {
   width: max-content;
   white-space: nowrap;
   gap: 9px;
-  font-weight: 700;
-  font-size: 1.47rem;
-  letter-spacing: -0.04em;
+  font-weight: 600;
+  font-size: 1.51rem;
+  letter-spacing: -0.035em;
 }
 .wordmark img {
   transition: transform 0.55s var(--easing);
@@ -291,8 +278,9 @@ img {
 .bar nav {
   display: flex;
   gap: clamp(23px, 3vw, 44px);
-  font-size: 1.035rem;
-  font-weight: 500;
+  font-size: 1rem;
+  font-weight: 450;
+  color: var(--secondary);
 }
 .bar nav a {
   position: relative;
@@ -306,7 +294,7 @@ img {
   bottom: 6px;
   inset-inline: 0;
   height: 2px;
-  background: var(--orange);
+  background: var(--pencil);
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.28s var(--easing);
@@ -321,8 +309,8 @@ img {
   direction: ltr;
 }
 .github {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 0.94rem;
+  font-weight: 500;
   border: 1px solid var(--rule);
   padding: 8px 14px;
   gap: 9px;
@@ -366,9 +354,9 @@ img {
   padding-bottom: 5px;
 }
 h1 {
-  font-size: clamp(3.75rem, 6.12vw, 5.65rem);
-  line-height: 1.01;
-  letter-spacing: -0.04em;
+  font-size: clamp(3.6rem, 5.65vw, 5.3rem);
+  line-height: 1.065;
+  letter-spacing: -0.025em;
 }
 h1 > span {
   position: relative;
@@ -376,21 +364,24 @@ h1 > span {
 }
 .swash {
   position: absolute;
-  width: 105%;
-  height: 0.27em;
-  bottom: -0.185em;
+  width: 102%;
+  height: 0.22em;
+  bottom: -0.17em;
   inset-inline-start: -3%;
   overflow: visible;
-  fill: var(--orange);
+  fill: none;
+  stroke: var(--pale);
+  stroke-width: 4;
+  stroke-linecap: round;
   pointer-events: none;
 }
 .opening p {
-  font-size: clamp(1.21rem, 1.65vw, 1.48rem);
+  font-size: clamp(1.14rem, 1.46vw, 1.32rem);
   font-weight: 400;
-  line-height: 1.52;
+  line-height: 1.65;
   letter-spacing: -0.015em;
-  margin: 40px 0 32px;
-  max-width: 34.8ch;
+  margin: 32px 0 30px;
+  max-width: 39ch;
 }
 .hero-actions {
   gap: 28px;
@@ -403,29 +394,31 @@ h1 > span {
   border-radius: 10px;
 }
 .primary {
+  border-radius: 32px;
+  font-weight: 500;
   background: var(--action);
-  color: white;
+  color: var(--on-action);
   transition:
     transform 0.3s var(--easing),
     box-shadow 0.3s var(--easing);
-  min-height: 57px;
-  padding: 16px 25px;
-  font-size: 1.2rem;
-  box-shadow: 0 4px 10px #b9350712;
+  min-height: 54px;
+  padding: 14px 26px;
+  font-size: 1.105rem;
+  box-shadow: 0 4px 10px #3f28130b;
 }
 .primary .i {
   width: 22px;
   height: 22px;
 }
 .primary:hover {
-  background: #ba3509;
+  background: var(--hover);
   transform: translateY(-2px);
-  box-shadow: 0 7px 16px #a12c001e;
+  box-shadow: 0 7px 16px #34261817;
 }
 .text-link,
 .inline {
-  font-weight: 600;
-  font-size: 1.08rem;
+  font-weight: 500;
+  font-size: 1.025rem;
   gap: 9px;
   padding-block: 8px;
 }
@@ -451,7 +444,7 @@ h1 > span {
   transform: scale(0.975);
 }
 .copy.copied:not(.code) {
-  background: #226548;
+  background: #526952;
   color: white;
 }
 .inline {
@@ -502,13 +495,13 @@ h1 > span {
 }
 .print {
   position: absolute;
-  background: #fffefb;
+  background: #fffefa;
   border-radius: 9px;
   padding: clamp(6px, 0.61vw, 10px);
   box-shadow:
-    0 2px 5px #472b1b16,
-    0 12px 30px #40220f1b,
-    0 27px 44px -20px #492c164d;
+    0 2px 5px #462d1910,
+    0 12px 30px #40220f13,
+    0 27px 44px -20px #492c1630;
 }
 .print > .frame,
 .screen {
@@ -551,7 +544,7 @@ h1 > span {
   width: 44%;
   height: 10%;
   transform: rotate(-8deg);
-  background: #e7d7b4df;
+  background: #ded2b8c4;
   clip-path: polygon(
     2% 2%,
     99% 0,
@@ -571,13 +564,13 @@ h1 > span {
     0 20%
   );
 }
-.rays {
+.heart {
   width: 11.8%;
   position: absolute;
   top: -6%;
   right: 12%;
-  stroke: var(--orange);
-  stroke-width: 7;
+  stroke: var(--pencil);
+  stroke-width: 3.7;
   stroke-linecap: round;
   fill: none;
   transform: scaleX(-1) rotate(-11deg);
@@ -586,7 +579,7 @@ h1 > span {
   position: absolute;
   bottom: -4%;
   right: -1%;
-  color: var(--ink);
+  color: var(--accent);
   font:
     400 clamp(1.1rem, 1.62vw, 1.45rem)/1 Levin,
     cursive;
@@ -599,7 +592,7 @@ h1 > span {
   left: -78%;
   width: 72%;
   stroke: currentColor;
-  stroke-width: 3.2;
+  stroke-width: 2.35;
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
@@ -635,13 +628,13 @@ h1 > span {
 }
 .toggle span {
   background: #fffef9ed;
-  color: #211f1c;
+  color: #302a25;
   width: 23%;
   aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  box-shadow: 0 3px 24px #28160430;
+  box-shadow: 0 3px 24px #381e1030;
   transition:
     transform 0.38s var(--easing),
     opacity 0.25s;
@@ -674,7 +667,7 @@ h1 > span {
   padding: 12% 7% 5%;
   background: linear-gradient(transparent, #1508049c);
   font:
-    500 0.92rem/1 Plex,
+    500 0.92rem/1 Heebo,
     sans-serif;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -790,9 +783,10 @@ h1 > span {
   width: 33px;
   height: 33px;
   border-radius: 50%;
-  font-weight: 600;
-  background: var(--tint);
+  font-weight: 500;
+  border: 1px solid var(--pale);
   color: var(--accent);
+  font-family: Fredoka, sans-serif;
   font-size: 1.04rem;
   font-variant-numeric: tabular-nums;
 }
@@ -807,11 +801,12 @@ h1 > span {
 }
 .sheet,
 .request {
-  border-radius: 18px;
+  border-radius: 16px;
   padding: 26px 32px 28px;
   background: var(--surface);
 }
 .sheet {
+  border: 1px solid var(--rule);
   box-shadow: var(--shadow);
 }
 .request-title {
@@ -825,7 +820,7 @@ h1 > span {
   letter-spacing: -0.02em;
 }
 .request-title h3 svg {
-  color: var(--orange);
+  color: var(--pencil);
 }
 .ink,
 .compact {
@@ -836,12 +831,12 @@ h1 > span {
   min-width: 105px;
 }
 .ink {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--action);
+  color: var(--on-action);
 }
 .ink:hover {
-  background: var(--action);
-  color: white;
+  background: var(--hover);
+  color: var(--on-action);
 }
 .sheet p,
 .request p {
@@ -990,13 +985,13 @@ article h3:focus {
   width: 28px;
   height: 28px;
   background: var(--action);
-  color: white;
+  color: var(--on-action);
   border-radius: 50%;
   padding: 5px;
   stroke-width: 2.6;
 }
 .choices [aria-pressed='true'] .frame {
-  outline: 3px solid var(--orange);
+  outline: 3px solid var(--pencil);
   outline-offset: 3px;
 }
 .choices button:hover .frame {
@@ -1095,7 +1090,7 @@ article h3:focus {
   height: 32px;
   border-radius: 50%;
   padding: 6px;
-  background: #221b16db;
+  background: #352920cd;
   color: #fff;
 }
 .zoom:hover {
@@ -1276,7 +1271,7 @@ dialog {
   box-shadow: var(--shadow);
 }
 dialog::backdrop {
-  background: #171512bf;
+  background: #211c17b8;
 }
 dialog img {
   max-height: 91dvh;
@@ -1400,7 +1395,7 @@ dialog .icon-button {
     background: var(--bg);
     padding: 6px 5vw 22px;
     border-bottom: 1px solid var(--rule);
-    box-shadow: 0 20px 24px #211e1610;
+    box-shadow: 0 20px 24px #211e160c;
   }
   .bar nav.open {
     display: block;
@@ -1415,7 +1410,7 @@ dialog .icon-button {
     gap: 3%;
   }
   h1 {
-    font-size: 6.7vw;
+    font-size: 5.95vw;
   }
   .opening p {
     font-size: 1.14rem;
@@ -1514,7 +1509,7 @@ dialog .icon-button {
     padding-bottom: 0;
   }
   h1 {
-    font-size: clamp(2.8rem, 11.2vw, 4.3rem);
+    font-size: clamp(2.8rem, 10.8vw, 4.3rem);
   }
   .opening p {
     font-size: 1.25rem;
@@ -1674,7 +1669,7 @@ dialog .icon-button {
 }
 @media (max-width: 540px) {
   .wordmark {
-    font-size: 1.19rem;
+    font-size: 1.27rem;
     gap: 6px;
   }
   .wordmark img {
@@ -1704,13 +1699,13 @@ dialog .icon-button {
     padding-bottom: 60px;
   }
   .opening p {
-    font-size: 1.14rem;
-    line-height: 1.47;
+    font-size: 1.08rem;
+    line-height: 1.6;
     margin-bottom: 22px;
     max-width: 36ch;
   }
   h1 {
-    font-size: clamp(2.65rem, 12.7vw, 4.1rem);
+    font-size: clamp(2.4rem, 12vw, 4rem);
     line-height: 1.02;
   }
   .hero-actions {
@@ -1718,7 +1713,7 @@ dialog .icon-button {
     flex-wrap: nowrap;
   }
   .primary {
-    padding: 14px 16px;
+    padding: 14px 19px;
     min-height: 52px;
     font-size: 1.03rem;
   }
@@ -1917,7 +1912,9 @@ dialog .icon-button {
     --band: #f4f2ed;
     --surface: white;
     --rule: #ddd;
-    --accent: #a73109;
+    --accent: #654434;
+    --pencil: #684d36;
+    --pale: #ab846b;
     --bar: 0px;
     color-scheme: light;
   }
