@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.ttf binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.zip binary
+app/vendor/** -whitespace
+app/fonts/** -whitespace
