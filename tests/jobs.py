@@ -35,6 +35,11 @@ def run(*args, bad=False):
     return r.stdout + r.stderr if bad else r.stdout
 
 
+subprocess.run(
+    [python, "-X", "utf8", Path(__file__).with_name("decisions.py")],
+    timeout=60,
+    check=True,
+)
 with tempfile.TemporaryDirectory() as td:
     d = Path(td)
     p = d / "project"
@@ -183,6 +188,8 @@ with tempfile.TemporaryDirectory() as td:
     (out / ".notes/private.txt").write_text("internal")
     inventory = run("package", p, out, bad=True)
     assert "private.txt" not in inventory and "raw.pdf" not in inventory
+    (p / "type").mkdir()
+    (p / "type/face.woff2").write_bytes(b"font")
     destination = d / "deliverable"
     manifest = dict(
         route="ig-api",
@@ -215,6 +222,7 @@ with tempfile.TemporaryDirectory() as td:
     assert "post.txt" in run("diff", p, p / "versions/one/version.record")
     assert (p / "versions/one/exports/post.txt").read_text() == "159"
     run("reopen", p, "one", d / "reopened")
+    assert (d / "reopened/type/face.woff2").read_bytes() == b"font"
     assert (d / "reopened/exports/post.txt").read_text() == "159"
     run("reopen", p, "one", d / "reopened", bad=True)
     (out / "post.txt").write_text("159")

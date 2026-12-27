@@ -17,6 +17,6 @@ Use `@@SET@@` for this host. Commands below follow `@@CALL@@`. PATH is an existi
 ]}
 ```
 
-A reel needs reel, cover, copy, captions. A photo needs image, copy, alt. Original text on fb-native needs copy. Add `"evidence":["source-id"]` and `"facts":[{"source":"source-id","value":"159","uses":["post.txt","01.png"]}]` for material facts. Recheck every listed visual and spoken line yourself. The tool checks exact text in copy, descriptions and supplied cues. Record uncertainties.
+A reel needs reel, cover, copy, captions. A photo needs image, copy, alt. Original text on fb-native needs copy. Add `"evidence":["source-id"]` and `"facts":[{"source":"source-id","value":"159","uses":["post.txt","01.png"]}]` for material facts. A cited reference is checked for use and file changes. Its inclusion in the cut still needs a kept selection. Recheck every listed visual and spoken line yourself. The tool checks exact text in copy, descriptions and supplied cues. Record uncertainties.
 
 Run `review PATH delivery.json --reviewer NAME --note "what was checked"` after the checks. This records a private quality review, never customer approval. Then `deliver PATH delivery.json NEW_FOLDER` creates the draft from the same verified files. Do not send or publish. Describe unverified steps, include a private editable folder separately, and stop.

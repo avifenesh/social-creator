@@ -803,6 +803,27 @@ def update(release):
         remembered and all(d in allowed for d in remembered),
         "Specify the original --agent custom --skills-dir path",
     )
+    if not journal.exists():
+        # v1 overwrote its locations on successive single-host runs. Discover every
+        # managed host before staging anything, including previously omitted hosts.
+        for d in dict.fromkeys(allowed):
+            if d in remembered:
+                continue
+            if any(
+                content(d / name / ".social-creator") == LEGACY.encode()
+                for name in SKILLS
+            ):
+                remembered.append(d)
+            elif d in TARGETS:
+                check(
+                    not d.is_symlink()
+                    and not any(
+                        (d / name).exists() or (d / name).is_symlink()
+                        for name in SKILLS
+                    ),
+                    "Preserve unrelated skills in " + str(d),
+                )
+        previous["locations"] = [str(d) for d in remembered]
     check(
         all(not d.is_symlink() for d in remembered), "Preserve linked skill directories"
     )
@@ -810,7 +831,7 @@ def update(release):
     if args.rollback:
         installed = read(ROOT / "report.json")
         check(
-            set(installed.get("locations", [])) == set(previous["locations"]),
+            set(installed.get("locations", [])) <= set(previous["locations"]),
             "Additional registered hosts found. Keep them intact and review their registrations before reverting.",
         )
     check(not APP.is_symlink(), "Refusing a linked app")
@@ -937,8 +958,6 @@ def main():
         for target in wanted:
             if target not in TARGETS:
                 TARGETS.append(target)
-        if report["profile"] == "full":
-            args.profile = "full"
         if report["profile"] == args.profile and set(map(str, TARGETS)) == set(
             report["locations"]
         ):
@@ -950,8 +969,6 @@ def main():
     existing = ROOT / "report.json"
     if current == release and existing.is_file():
         prior = read(existing)
-        if prior.get("profile") == "full":
-            args.profile = "full"
         for dst in [HOME / ".agents/skills", HOME / ".claude/skills"]:
             if str(dst) in prior.get("locations", []) and dst not in TARGETS:
                 TARGETS.append(dst)

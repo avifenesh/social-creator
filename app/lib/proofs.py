@@ -4,6 +4,7 @@ import hashlib
 import html
 import json
 import math
+import re
 import os
 import shutil
 import subprocess
@@ -83,10 +84,12 @@ class Trace:
         self.assets = {
             Path(r["path"]).resolve(): r for r in data(root / "sources.json")
         }
-        self.choices = [r for _, r in current(data(root / "selects.json"))]
+        history = data(root / "selects.json")
+        self.selected = {r["asset"] for r in history}
+        self.choices = [r for _, r in current(history)]
         self.seen = {}
 
-    def original(self, path, start=None, end=None):
+    def original(self, path, start=None, end=None, *, citation=False):
         src = self.assets.get(path)
         require(src, "Unknown input: " + path.name + ". Register its use first.")
         ident = src["id"]
@@ -102,6 +105,9 @@ class Trace:
             self.seen[path] = digest(path)
         require(src["sha256"] == self.seen[path], "Original changed: " + ident)
         row = dict(id=ident, sha256=src["sha256"])
+        if citation:
+            # A factual citation cannot authorize including this clip in the cut.
+            return dict(row, citation=True)
         if src.get("video") or src.get("duration") is not None:
             start = 0 if start is None else float(start)
             end = float(src["duration"]) if end is None else float(end)
@@ -133,7 +139,7 @@ class Trace:
             ),
             f"Rejected input {ident} {start}..{end}",
         )
-        if src.get("video") or decisions:
+        if src.get("video") or ident in self.selected:
             require(
                 any(x["keep"] and covers(x) for x in decisions),
                 f"No kept selection covers {ident} {start}..{end}",
@@ -168,11 +174,12 @@ class Trace:
 
 def inputs(root, plan, trace):
     # Use the exact vendored renderer inventory, including secondary audio and brand files.
+    obj = data(plan)
+    require(not obj.get("snap"), "Use explicit cut times instead of project snapping")
     sys.path.insert(0, os.environ["F"])
     from render import project_input_files
     from _common.decision import parse_time
 
-    obj = data(plan)
     require(obj.get("clips"), "A tracked render needs clips")
 
     def absolute(x):
@@ -322,6 +329,21 @@ def compare(root, a):
     emit(report)
 
 
+def caption_track(root, file, language):
+    require(
+        re.fullmatch(r"[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)*", language), "Use a language code"
+    )
+    source = inside(root, file)
+    require(source.suffix.lower() in (".srt", ".vtt"), "Choose SRT or WebVTT")
+    cues = source.read_text(encoding="utf-8-sig").strip()
+    require("-->" in cues, "Provide timed captions")
+    if not cues.startswith("WEBVTT"):
+        cues = "WEBVTT\n\n" + re.sub(r"(?<=\d\d:\d\d:\d\d),(?=\d{3})", ".", cues)
+    from urllib.parse import quote
+
+    return f'<track kind="captions" srclang="{language}" label="{language}" src="data:text/vtt;charset=utf-8,{quote(cues + chr(10))}" default>'
+
+
 def audition(root, a):
     outputs = [export_path(root, x) for x in (a.left, a.right)]
     info = [proof(root, p) for p in outputs]
@@ -334,7 +356,12 @@ def audition(root, a):
     for p in plans:
         require(
             len(p["clips"]) >= 2
-            and p.get("transition", {}).get("type", "none") == "none",
+            and p.get("transition", {}).get("type") == "none"
+            and not any(p.get(k) for k in ("silence", "fit", "snap"))
+            and all(
+                set(c) <= {"in", "out", "src", "speed"} and float(c.get("speed", 1)) > 0
+                for c in p["clips"]
+            ),
             "Use straight cuts with an opening and a shared body",
         )
 
@@ -378,17 +405,22 @@ def audition(root, a):
     cards = []
     for label, f, doc, reason in zip("AB", outputs, info, a.reason):
         lines = [
-            f"{d.get('id', 'edit')} · {d.get('start')}–{d.get('end')}s"
+            f"{d.get('id', 'edit')} · {d.get('start'):.3f}–{d.get('end'):.3f}s"
             for d in doc["dependencies"]
             if d.get("start") is not None
         ]
         src = quote(Path(os.path.relpath(f, page.parent)).as_posix())
+        track = (
+            caption_track(root, a.captions[len(cards)], a.language)
+            if a.captions
+            else ""
+        )
         cards.append(
-            f'<article><video controls muted playsinline preload="metadata" src="{src}"></video><h2>{label}</h2><p dir="auto">{html.escape(reason)}</p><small>{html.escape(" / ".join(lines))}</small></article>'
+            f'<article><video controls muted playsinline preload="metadata" src="{src}">{track}</video><h2>{label}</h2><p dir="auto">{html.escape(reason)}</p><small>{html.escape(" / ".join(lines))}</small></article>'
         )
     with page.open("x", encoding="utf-8") as w:
         w.write(
-            '<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>בחירת פתיחה</title><style>body{margin:4vw auto;max-width:820px;padding:0 16px;background:#faf8f4;color:#182f31;font:18px/1.5 Arial}main{display:flex;gap:4%}article{width:48%;overflow-wrap:anywhere}video{width:100%;max-height:55vh;background:#121f23}button{background:#154849;color:white;padding:12px 18px;border:0;font:inherit}small{display:block;direction:ltr}</style><h1>בחירת פתיחה</h1><p>טיוטה פרטית · ההמלצה שלי היא '
+            '<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>בחירת פתיחה</title><style>body{margin:4vw auto;max-width:820px;padding:0 16px;background:#faf8f4;color:#182f31;font:18px/1.5 Arial}main{display:flex;gap:4%}article{width:48%;overflow-wrap:anywhere}video{width:100%;max-height:55vh;background:#121f23}button{background:#154849;color:white;padding:12px 18px;border:0;font:inherit}small{display:block;direction:ltr}@media(max-width:560px){main{display:block}article{width:100%;margin-top:20px}video{max-height:62vh}}</style><h1>בחירת פתיחה</h1><p>טיוטה פרטית · ההמלצה שלי היא '
             + a.pick
             + "</p><button onclick=\"for(const v of document.querySelectorAll('video')){v.currentTime=0;v.muted=true;v.play()}\">השוואה בלי קול</button><main>"
             + "".join(cards)
@@ -407,6 +439,25 @@ ROLES = {
     "alt": {".txt"},
     "captions": {".srt", ".vtt"},
 }
+
+
+def fact_in_text(value, text):
+    # Avoid treating a different amount or product number as a match.
+    before = (
+        r"(?<!\d)(?<!\d[.,])"
+        if value[0].isdigit()
+        else r"(?<![A-Za-z0-9])"
+        if value[0].isascii() and value[0].isalpha()
+        else ""
+    )
+    after = (
+        r"(?!\d|[.,]\d)"
+        if value[-1].isdigit()
+        else r"(?![A-Za-z0-9])"
+        if value[-1].isascii() and value[-1].isalpha()
+        else ""
+    )
+    return re.search(before + re.escape(value) + after, text) is not None
 
 
 def evaluate(root, plan):
@@ -500,7 +551,7 @@ def evaluate(root, plan):
     for ref in obj.get("evidence", []):
         key = next((x for x in trace.assets if trace.assets[x]["id"] == ref), None)
         require(key is not None, "Unknown evidence: " + str(ref))
-        references.append(trace.trace(key))
+        references.append(trace.original(key, citation=True))
     for fact in obj.get("facts", []):
         require(
             fact.get("source") in obj.get("evidence", [])
@@ -513,8 +564,10 @@ def evaluate(root, plan):
             require(row, "Missing dependent file: " + file)
             if row["role"] in ("copy", "alt", "captions"):
                 require(
-                    str(fact["value"])
-                    in Path(row["path"]).read_text(encoding="utf-8-sig"),
+                    fact_in_text(
+                        str(fact["value"]),
+                        Path(row["path"]).read_text(encoding="utf-8-sig"),
+                    ),
                     "Outdated fact in " + file,
                 )
     return dict(

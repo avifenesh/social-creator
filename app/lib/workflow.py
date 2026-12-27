@@ -87,7 +87,9 @@ def resolve(root, a):
 
 
 def same_span(a, b):
-    return all(a.get(k) == b.get(k) for k in ("asset", "start", "end", "beat"))
+    return all(a.get(k) == b.get(k) for k in ("asset", "start", "end")) and (
+        a.get("beat") or ""
+    ) == (b.get("beat") or "")
 
 
 def current(rows):
@@ -149,6 +151,14 @@ def revision(root):
         and f.suffix.lower()
         in (
             ".json",
+            ".woff",
+            ".woff2",
+            ".ttf",
+            ".otf",
+            ".webp",
+            ".avif",
+            ".cube",
+            ".xml",
             ".html",
             ".css",
             ".ass",
@@ -398,6 +408,10 @@ def commands(s):
     q.add_argument(
         "--join", required=True, type=float, help="End of differing opening in seconds"
     )
+    q.add_argument(
+        "--captions", nargs=2, type=Path, help="One SRT or WebVTT per opening"
+    )
+    q.add_argument("--language", default="he")
     q.add_argument("--reason", nargs=2, required=True)
     q.add_argument("--pick", choices=["A", "B"], required=True)
     q.add_argument("--output", type=Path, required=True)
