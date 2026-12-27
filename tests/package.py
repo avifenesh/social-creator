@@ -24,7 +24,7 @@ def manifest():
         if f.is_file() and "__pycache__" not in f.parts and f.name != ".DS_Store"
     ]
     records = {}
-    for f in sorted(files):
+    for f in sorted(files, key=lambda path: path.relative_to(ROOT).as_posix()):
         if f.is_symlink() or not f.resolve().is_relative_to(ROOT):
             sys.exit(f"Only regular files can be distributed: {f}")
         records[f.relative_to(ROOT).as_posix()] = hashlib.sha256(
