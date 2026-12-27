@@ -93,6 +93,12 @@ async function test(browser, mobile) {
   assert.ok(await p.locator('#test[open]').count());
   const topics = await p.locator('.pages article').evaluateAll((nodes) => nodes.map((n) => n.id));
   assert.equal(topics.length, 9);
+  await click('.hero-actions .text-link');
+  await p.waitForURL((u) => u.hash === '#examples');
+  await chapter('brief');
+  await p.goBack();
+  await p.waitForSelector('article#cover:visible');
+  assert.equal(new URL(p.url()).hash, '#examples');
   let prompts = 0;
   for (const slug of topics) {
     await chapter(slug);
@@ -147,6 +153,21 @@ async function test(browser, mobile) {
   assert.deepEqual(manual, [text, 0, text.length]);
   await p.keyboard.press('Escape');
   assert.deepEqual(errors, []);
+  if (mobile) {
+    const linked = await ctx.newPage();
+    await linked.goto(url + '#formats', { timeout: 18000 });
+    await linked.evaluate(() => document.fonts.ready);
+    await linked.waitForFunction(
+      () => {
+        const header = document.querySelector('.mast').getBoundingClientRect();
+        const picker = document.querySelector('#picker').getBoundingClientRect();
+        return picker.top >= header.bottom && picker.bottom < innerHeight;
+      },
+      null,
+      { timeout: 3000 },
+    );
+    assert.equal(await linked.locator('article:visible').getAttribute('id'), 'formats');
+  }
   await ctx.close();
   console.log(apple ? 'WebKit' : 'Chromium', mobile ? 'phone' : 'desktop', 'passed');
 }

@@ -405,6 +405,9 @@ h1 > span {
 .primary {
   background: var(--action);
   color: white;
+  transition:
+    transform 0.3s var(--easing),
+    box-shadow 0.3s var(--easing);
   min-height: 57px;
   padding: 16px 25px;
   font-size: 1.2rem;
@@ -1563,6 +1566,10 @@ dialog .icon-button {
   }
   .ready .chapters {
     display: none;
+  }
+  /* Native fragment navigation must leave room for the picker under the header. */
+  .ready article {
+    scroll-margin-top: 5.5rem;
   }
   .ready .pick {
     display: block;

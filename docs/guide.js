@@ -217,6 +217,7 @@ picker.addEventListener('change', () => show(picker.selectedIndex, true));
 function route() {
   const n = articles.findIndex((article) => '#' + article.id === location.hash);
   if (n !== -1) show(n, false);
+  else if (location.hash === '#examples' || !location.hash) selectChapter(0);
   if (location.hash === '#test') one('#test').open = true;
 }
 one('[href="#test"]').addEventListener('click', () => {
