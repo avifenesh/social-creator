@@ -240,7 +240,9 @@ async function copyText(button, source = button.parentElement.nextElementSibling
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    showFeedback(source.closest('aside').querySelector('button'), 'הטקסט מסומן להעתקה');
+    const nearby = source.closest('aside').querySelector('button');
+    showFeedback(button, 'הטקסט מסומן להעתקה');
+    if (nearby !== button) showFeedback(nearby, 'הטקסט מסומן להעתקה');
   }
 }
 </script>
