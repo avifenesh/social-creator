@@ -1,0 +1,4 @@
+interface:
+  display_name: "Social Creator"
+  short_description: "Turn a brief or existing shots into social drafts"
+  default_prompt: "Use $social-creator to turn a brief or existing shots into social drafts for this project."

@@ -1,0 +1,692 @@
+"""Per-user installer. Use setup.sh or setup.ps1 from the unpacked folder."""
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import urllib.request
+import zipfile
+from pathlib import Path
+from time import monotonic
+
+SRC = Path(__file__).resolve().parent
+WIN = os.name == "nt"
+SUFFIX = ".exe" if WIN else ""
+B = "Scripts" if WIN else "bin"
+OS = {"Darwin": "mac", "Windows": "win", "Linux": "linux"}[platform.system()]
+CPU = platform.machine().lower()
+if CPU not in ("arm64", "aarch64", "amd64", "x86_64"):
+    raise SystemExit("A 64-bit x86 or ARM host is required")
+HOST = OS + ("arm64" if CPU in ("arm64", "aarch64") else "64")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--uv", default="uv")
+parser.add_argument("--profile", choices=["full", "core"], default="full")
+parser.add_argument(
+    "--home",
+    type=Path,
+    default=Path.home(),
+    help="Alternate test home. Does not change the OS account.",
+)
+parser.add_argument(
+    "--agent", choices=["both", "codex", "claude", "custom"], default="both"
+)
+parser.add_argument("--skills-dir", type=Path, help="For a custom skills host")
+parser.add_argument("--plan", action="store_true")
+args = parser.parse_args()
+HOME = args.home.absolute()
+ROOT = HOME / ".social-creator"
+APP = ROOT / "app"
+CACHE = ROOT / "data"
+V = ROOT / "runtime"
+PY = V / B / ("python" + SUFFIX)
+ENV = dict(
+    os.environ,
+    PYTHONUTF8="1",
+    PYTHONDONTWRITEBYTECODE="1",
+    HF_HUB_DISABLE_IMPLICIT_TOKEN="1",
+    HYPERFRAMES_NO_TELEMETRY="1",
+    DO_NOT_TRACK="1",
+    UV_HTTP_TIMEOUT="180",
+    PLAYWRIGHT_BROWSERS_PATH=str(CACHE / "browsers"),
+)
+for name in [
+    "VIRTUAL_ENV",
+    "CONDA_PREFIX",
+    "PYTHONHOME",
+    "PYTHONPATH",
+    "NODE_PATH",
+    "NODE_OPTIONS",
+    "UV_PROJECT_ENVIRONMENT",
+]:
+    ENV.pop(name, None)
+SKILLS = [
+    f.name
+    for f in sorted((SRC / "app" / "skills").iterdir())
+    if (f / "SKILL.md").is_file()
+]
+TARGETS = []
+if args.agent in ("codex", "both"):
+    TARGETS.append(HOME / ".agents/skills")
+if args.agent in ("claude", "both"):
+    TARGETS.append(HOME / ".claude/skills")
+if args.agent == "custom":
+    if not args.skills_dir:
+        parser.error("--agent custom requires --skills-dir")
+    TARGETS.append(args.skills_dir.absolute())
+
+
+def read(f):
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+def sha(f):
+    with f.open("rb") as h:
+        return hashlib.file_digest(h, "sha256").hexdigest()
+
+
+def say(*a):
+    print(*a, flush=True)
+
+
+def check(cond, msg):
+    if not cond:
+        raise RuntimeError(msg)
+
+
+def write(f, text):
+    f.parent.mkdir(exist_ok=True, parents=True)
+    if f.is_symlink():
+        raise RuntimeError("Refusing to replace link " + str(f))
+    tmp = f.with_name(f.name + ".new")
+    with tmp.open("x", encoding="utf-8", newline="\n") as h:
+        h.write(text)
+    tmp.replace(f)
+
+
+def run(cmd, timeout=500, cwd=None):
+    r = subprocess.run(
+        [str(x) for x in cmd],
+        env=ENV,
+        cwd=cwd or ROOT,
+        capture_output=True,
+        timeout=timeout,
+    )
+    detail = (r.stdout + r.stderr).decode("utf-8", "replace")
+    if r.returncode:
+        raise RuntimeError(
+            Path(cmd[0]).name + " returned " + str(r.returncode) + "\n" + detail[-1400:]
+        )
+    return r.stdout.decode("utf-8", "replace").strip()
+
+
+def fetch(target, url, digest):
+    if target.is_file() and sha(target) == digest:
+        return
+    check(
+        url.startswith("https://") and re.fullmatch("[a-f0-9]{64}", digest),
+        "Invalid download record",
+    )
+    target.parent.mkdir(exist_ok=True, parents=True)
+    if target.is_symlink():
+        raise RuntimeError("Unexpected link " + str(target))
+    for attempt in range(3):
+        tmp = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as f:
+                tmp = Path(f.name)
+                with urllib.request.urlopen(
+                    urllib.request.Request(
+                        url, headers={"User-Agent": "SocialCreator-Setup/1.0"}
+                    ),
+                    timeout=100,
+                ) as r:
+                    check(
+                        r.url.startswith("https://"),
+                        "Only HTTPS downloads are supported",
+                    )
+                    start = monotonic()
+                    while chunk := r.read(1024 * 1024):
+                        check(
+                            monotonic() - start < 600,
+                            "Timed out downloading " + target.name,
+                        )
+                        f.write(chunk)
+            check(sha(tmp) == digest, "Checksum did not match for " + target.name)
+            tmp.replace(target)
+            return
+        except Exception as exc:
+            if tmp:
+                tmp.unlink(missing_ok=True)
+            if attempt == 2:
+                raise RuntimeError(
+                    "Download failed for "
+                    + target.name
+                    + " from "
+                    + url.split("/")[2]
+                    + " ("
+                    + str(exc)[:165]
+                    + ")"
+                ) from exc
+
+
+def extract(f, names, dest):
+    result = set()
+    iszip = zipfile.is_zipfile(f)
+    with zipfile.ZipFile(f) if iszip else tarfile.open(f) as archive:
+        for member in archive.infolist() if iszip else archive.getmembers():
+            path = member.filename if iszip else member.name
+            if member.is_dir() if iszip else not member.isfile():
+                continue
+            leaf = path.rsplit("/", 1)[-1]
+            if names is not None and leaf not in names:
+                continue
+            rel = Path(leaf if names else path)
+            check(
+                not rel.is_absolute() and ".." not in rel.parts and not rel.drive,
+                "Invalid archive member",
+            )
+            out = dest / rel
+            out.parent.mkdir(parents=True, exist_ok=True)
+            check(out.resolve().is_relative_to(dest.resolve()), "Invalid destination")
+            with (
+                archive.open(member) if iszip else archive.extractfile(member) as raw,
+                out.open("wb") as h,
+            ):
+                shutil.copyfileobj(raw, h)
+            if names:
+                out.chmod(0o755)
+            result.add(leaf)
+    if names:
+        check(names == result, "Missing program in " + f.name)
+
+
+def verified():
+    files = read(SRC / "manifest.json")
+    actual = {
+        f.relative_to(SRC).as_posix()
+        for f in (SRC / "app").rglob("*")
+        if f.is_file() and f.name != ".DS_Store" and "__pycache__" not in f.parts
+    }
+    check(
+        actual == {k for k in files if k.startswith("app/")},
+        "Incomplete package or extra code in app. Extract the original ZIP into a fresh folder.",
+    )
+    for file, h in files.items():
+        f = SRC / file
+        check(
+            f.resolve().is_relative_to(SRC)
+            and f.is_file()
+            and not f.is_symlink()
+            and sha(f) == h,
+            "Package changed: " + file,
+        )
+    check(len(SKILLS) == 7, "Incomplete skill set")
+    return sha(SRC / "manifest.json")
+
+
+def verify_target(release):
+    if ROOT.is_symlink() or (
+        ROOT.exists()
+        and (
+            not (ROOT / "managed.txt").is_file()
+            or (ROOT / "managed.txt").read_text().strip() != release
+        )
+    ):
+        raise RuntimeError(
+            "Existing installation or unrelated files at "
+            + str(ROOT)
+            + ". No changes made. Keep the existing folder and report the conflict."
+        )
+    for d in TARGETS:
+        for name in SKILLS:
+            f = d / name
+            if f.is_symlink() or f.exists():
+                check(
+                    not f.is_symlink()
+                    and (f / ".social-creator").is_file()
+                    and (f / ".social-creator").read_text().strip() == release,
+                    "Existing skill preserved at "
+                    + str(f)
+                    + ". Install with --agent custom --skills-dir NEW_FOLDER or use the existing installation.",
+                )
+                for rel, expected in skill_content(name).items():
+                    check(
+                        (f / rel).is_file() and (f / rel).read_bytes() == expected,
+                        "Edited skill preserved: " + str(f / rel),
+                    )
+
+
+def skill_content(name):
+    import shlex
+
+    base = SRC / "app/skills" / name
+    if WIN:
+        var = "$S='" + str(ROOT / "social-edit.cmd").replace("'", "''") + "'"
+        call = "& $S"
+    else:
+        var = "S=" + shlex.quote(str(ROOT / "social-edit"))
+        call = '"$S"'
+    return {
+        f.relative_to(base): f.read_text(encoding="utf-8")
+        .replace("@@SET@@", var)
+        .replace("@@CALL@@", call)
+        .replace("@@REPORT@@", str(ROOT / "report.json"))
+        .encode()
+        for f in base.rglob("*")
+        if f.is_file() and f.suffix in (".md", ".yaml")
+    }
+
+
+def register(release):
+    for d in TARGETS:
+        d.mkdir(exist_ok=True, parents=True)
+        for name in SKILLS:
+            folder = d / name
+            if folder.exists():
+                continue
+            temp = Path(tempfile.mkdtemp(prefix=".social-install-", dir=d))
+            for rel, content in skill_content(name).items():
+                f = temp / rel
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_bytes(content)
+            (temp / ".social-creator").write_text(release)
+            temp.rename(folder)
+    for d in TARGETS:
+        for name in SKILLS:
+            for rel, data in skill_content(name).items():
+                check(
+                    (d / name / rel).read_bytes() == data,
+                    "Skill registration incomplete",
+                )
+
+
+def venv(path, version):
+    py = path / B / ("python" + SUFFIX)
+    if not py.is_file():
+        run(
+            [
+                args.uv,
+                "venv",
+                "--no-config",
+                "--managed-python",
+                "--python",
+                version,
+                path,
+            ]
+        )
+    return py
+
+
+def pip(py, *deps, torch=False):
+    extra = ["--torch-backend", "cpu"] if torch and OS != "mac" else []
+    run(
+        [args.uv, "pip", "install", "--no-config", "--python", py, *extra, *deps],
+        timeout=1100,
+    )
+
+
+def media():
+    url, h = read(APP / "ffmpeg.json")[HOST]
+    f = CACHE / "ffmpeg.archive"
+    fetch(f, url, h)
+    extract(f, {"ffmpeg" + SUFFIX, "ffprobe" + SUFFIX}, ROOT / "tools")
+    ENV["PATH"] = (
+        str(ROOT / "tools") + os.pathsep + str(V / B) + os.pathsep + ENV["PATH"]
+    )
+    run([ROOT / "tools" / ("ffprobe" + SUFFIX), "-version"])
+    filters = run([ROOT / "tools" / ("ffmpeg" + SUFFIX), "-hide_banner", "-filters"])
+    check(
+        all(key in filters for key in ("subtitles", "loudnorm", "scale", "deshake")),
+        "FFmpeg lacks required filters",
+    )
+    write(
+        ROOT / "filters.json",
+        json.dumps(
+            {"vidstab": "vidstabdetect" in filters and "vidstabtransform" in filters}
+        ),
+    )
+
+
+def layouts():
+    node, npm = read_node()
+    ENV["PATH"] = str(Path(node).parent) + os.pathsep + ENV["PATH"]
+    run(
+        [
+            node,
+            npm,
+            "ci",
+            "--no-fund",
+            "--no-audit",
+            "--ignore-scripts",
+            "--include=optional",
+        ],
+        cwd=APP,
+    )
+    try:
+        run(
+            [
+                node,
+                APP / "node_modules/playwright/cli.js",
+                "install",
+                "chromium",
+                "--only-shell",
+            ],
+            cwd=APP,
+        )
+    except Exception:
+        candidates = [
+            shutil.which(x)
+            for x in ["chromium", "chromium-browser", "google-chrome", "msedge"]
+        ]
+        candidates += ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+        if WIN:
+            for k in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+                if os.getenv(k):
+                    candidates.extend(
+                        [
+                            os.path.join(
+                                os.environ[k], r"Google\Chrome\Application\chrome.exe"
+                            ),
+                            os.path.join(
+                                os.environ[k], r"Microsoft\Edge\Application\msedge.exe"
+                            ),
+                        ]
+                    )
+        chosen = next((v for v in candidates if v and Path(v).is_file()), None)
+        if not chosen:
+            raise
+        write(ROOT / "browser.txt", chosen)
+
+
+def read_node():
+    return json.loads(
+        run(
+            [
+                PY,
+                "-c",
+                """import nodejs_wheel, pathlib,json,os
+p=pathlib.Path(nodejs_wheel.__file__).parent
+n=next(k for k in [p/'node.exe',p/'bin/node',p/'bin/node.exe'] if k.is_file())
+m=next(k for k in [p/'lib/node_modules/npm/bin/npm-cli.js',p/'node_modules/npm/bin/npm-cli.js'] if k.is_file())
+print(json.dumps([str(n),str(m)]))""",
+            ]
+        )
+    )
+
+
+def asset(name):
+    f = (
+        CACHE
+        / ("audio" if name.startswith("UVR") or name.endswith(".json") else "models")
+        / name
+    )
+    fetch(f, *read(APP / "assets.json")[name])
+    return f
+
+
+def model(key, sub):
+    rev, files = read(APP / "models.json")[key]
+    for rel, (h, size) in files.items():
+        f = CACHE / "models" / sub / rel
+        fetch(
+            f,
+            "https://huggingface.co/"
+            + key
+            + "/resolve/"
+            + rev
+            + "/"
+            + rel
+            + "?download=true",
+            h,
+        )
+
+
+def group(label, *funcs):
+    say("Checking", label)
+    try:
+        for fn in funcs:
+            fn()
+        report["components"][label] = "ready"
+    except Exception as e:
+        report["components"][label] = str(e)[:1500]
+        say("Unavailable:", label, str(e)[-330:])
+    record()
+
+
+def record():
+    write(ROOT / "report.json", json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+
+
+def voice():
+    py = venv(ROOT / "sound", "3.11")
+    pip(
+        py,
+        "numpy==1.26.4",
+        "torch==2.8.0",
+        "torchaudio==2.8.0",
+        "torchvision==0.23.0",
+        "deepfilternet==0.5.6",
+        "audio-separator==0.30.2",
+        "onnxruntime>=1.18",
+        "soundfile",
+        "setuptools<81",
+        torch=True,
+    )
+    extract(asset("DeepFilterNet3.zip"), None, CACHE / "models")
+    check(
+        (CACHE / "models/DeepFilterNet3/config.ini").is_file(),
+        "DeepFilterNet model missing",
+    )
+    for name in (
+        "UVR-MDX-NET-Inst_HQ_5.onnx",
+        "vr_model_data.json",
+        "mdx_model_data.json",
+        "download_checks.json",
+    ):
+        asset(name)
+    run([py, "-c", "import df, audio_separator, torchaudio, onnxruntime"])
+
+
+def blender():
+    py = venv(ROOT / "blender", "3.11")
+    pip(py, "bpy==5.0.1", "numpy==1.26.4")
+    run([py, "-c", "import bpy; print(bpy.app.version_string)"])
+
+
+def vision():
+    pip(
+        PY,
+        "torch==2.16.0",
+        "torchvision==0.29.2",
+        "transformers==5.27.1",
+        "diffusers==0.43.0",
+        "accelerate==1.16.0",
+        "safetensors>=0.6",
+        torch=True,
+    )
+    run(
+        [
+            PY,
+            "-c",
+            "from transformers import Sam2VideoModel,Sam2VideoProcessor; from diffusers import StableDiffusionPipeline, AnimateDiffPipeline, MotionAdapter",
+        ]
+    )
+
+
+def speakers():
+    pip(PY, "sherpa-onnx==2.0.4")
+    asset("speaker.onnx")
+    f = asset("vad.tbz")
+    extract(f, {"model.onnx"}, CACHE / "models/sherpa-onnx-pyannote-segmentation-3-0")
+    run([PY, "-c", "import sherpa_onnx"])
+
+
+def transcribe():
+    pip(PY, "faster-whisper==1.2.1", "soundfile>=0.13", "scipy>=1.13", "av==18.1.1")
+    run([PY, "-c", "import faster_whisper, soundfile, scipy.signal"])
+
+
+def ocr():
+    pip(PY, "tesserocr>=2.8,<3")
+    asset("heb.traineddata")
+    asset("eng.traineddata")
+    check(
+        "רגע" in run([PY, APP / "social.py", "ocr", ROOT / "example/card/01.png"]),
+        "Could not read the Hebrew test card",
+    )
+
+
+def main():
+    release = verified()
+    verify_target(release)
+    say(HOST, args.profile, "→", ROOT)
+    for d in TARGETS:
+        say("Skill folder", d)
+    if args.plan:
+        return
+    if (ROOT / "report.json").exists() and read(ROOT / "report.json").get(
+        "profile"
+    ) == "full":
+        args.profile = "full"
+    ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not (ROOT / "managed.txt").exists():
+        write(ROOT / "managed.txt", release)
+    with tempfile.TemporaryDirectory(dir=ROOT) as td:
+        staging = Path(td) / "app"
+        if not APP.exists():
+            shutil.copytree(
+                SRC / "app",
+                staging,
+                ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"),
+            )
+            staging.rename(APP)
+        else:
+            for f, h in read(SRC / "manifest.json").items():
+                if f.startswith("app/"):
+                    check(
+                        sha(ROOT / f) == h,
+                        "Edited program preserved at " + str(ROOT / f),
+                    )
+    report.update(
+        {
+            "edition": release,
+            "host": HOST,
+            "profile": args.profile,
+            "components": {},
+            "skills": [],
+            "locations": [str(x) for x in TARGETS],
+            "status": "installing",
+        }
+    )
+    record()
+    say("Preparing the editor, FFmpeg, Node and browser")
+    venv(V, "3.12")
+    pip(
+        PY,
+        "pillow>=11,<14",
+        "av==18.1.1",
+        "nodejs-wheel==24.19.0",
+        "numpy>=1.26,<3",
+        "certifi",
+        "pyyaml",
+    )
+    media()
+    layouts()
+    if WIN:
+        write(
+            ROOT / "social-edit.cmd",
+            '@echo off\n"%~dp0runtime\\Scripts\\python.exe" -X utf8 "%~dp0app\\social.py" %*\nexit /b %errorlevel%\n',
+        )
+    else:
+        write(
+            ROOT / "social-edit",
+            '#!/bin/sh\nset -eu\nr=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$r/runtime/bin/python" -X utf8 "$r/app/social.py" "$@"\n',
+        )
+        (ROOT / "social-edit").chmod(0o755)
+    say("Running a Hebrew card, audio, video and project test")
+    proof = run([PY, APP / "social.py", "selftest"])
+    report["test"] = json.loads(proof)
+    register(release)
+    report["skills"] = SKILLS
+    report["components"]["editor"] = "ready"
+    record()
+    if args.profile == "full":
+        group("ocr", ocr)
+        group(
+            "tracking and repair",
+            lambda: pip(PY, "opencv-contrib-python-headless==5.1.0.95"),
+            lambda: run([PY, "-c", "import cv2;cv2.TrackerCSRT_create()"]),
+        )
+        group(
+            "cutout",
+            lambda: pip(PY, "rembg[cpu]==2.0.98"),
+            lambda: asset("u2netp.onnx"),
+            lambda: run([PY, "-c", "import rembg"]),
+        )
+        group("transcription", transcribe)
+        if report["components"]["transcription"] == "ready":
+            group(
+                "English transcription",
+                lambda: model("Systran/faster-whisper-base.en", "en"),
+            )
+            group(
+                "Hebrew transcription",
+                lambda: model("ivrit-ai/whisper-large-v3-turbo-ct2", "he"),
+            )
+        group("speaker detection", speakers)
+        group("speech cleanup and stems", voice)
+        group("Blender", blender)
+        group("local generation and tracking libraries", vision)
+        if report["components"]["local generation and tracking libraries"] == "ready":
+            group("object masks", lambda: model("facebook/sam2.1-hiera-tiny", "sam"))
+            group(
+                "image generation",
+                lambda: model("stable-diffusion-v1-5/stable-diffusion-v1-5", "sd"),
+            )
+            group(
+                "video generation",
+                lambda: model("ByteDance/AnimateDiff-Lightning", "motion"),
+            )
+        group(
+            "Runway SDK only",
+            lambda: pip(PY, "runwayml==5.32.0"),
+            lambda: run([PY, "-c", "import runwayml"]),
+        )
+    report["test"] = json.loads(run([PY, APP / "social.py", "selftest"]))
+    failures = [k for k, v in report["components"].items() if v != "ready"]
+    report["status"] = "partial" if failures else "ready"
+    record()
+    if not failures:
+        checks = json.loads(run([PY, APP / "social.py", "health"]))
+        check(checks["ok"], "Health check failed")
+        report["health"] = checks["checks"]
+        report["stabilization"] = checks["stabilizer"]
+        record()
+    say(
+        "Status",
+        report["status"],
+        "Example",
+        ROOT / "example",
+        "Report",
+        ROOT / "report.json",
+    )
+    if failures:
+        raise SystemExit(2)
+
+
+report = {}
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        if report:
+            report["status"] = "incomplete"
+            report["error"] = str(e)[-1500:]
+            record()
+        raise

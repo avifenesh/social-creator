@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shot Selection"
+  short_description: "Select usable shots and build a timed rough cut"
+  default_prompt: "Use $social-selects to select usable shots and build a timed rough cut for this project."

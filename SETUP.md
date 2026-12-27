@@ -1,0 +1,48 @@
+# Social Creator
+
+ערכה למנהלות ולמנהלי סושיאל. מעתיקים את [בקשת ההתקנה](prompt-he.txt) לשיחה עם סוכן שפועל במחשב. הסוכן מוריד את הערכה ישירות מ־GitHub. אין צורך בנתוני לקוחות או בחיבור לחשבונות. בקשות הרשאה שמציג המחשב נשארות בשליטתכם.
+
+## Get the release
+
+The installation request targets `v1.0.0` of [avifenesh/social-creator](https://github.com/avifenesh/social-creator). Use a fresh temporary directory. If the tag is already checked out, continue in its root. Otherwise use one of the following methods.
+
+- With Git, run `git clone --depth 1 --branch v1.0.0 https://github.com/avifenesh/social-creator.git` and enter `social-creator`.
+- Without Git, download [the tagged source archive](https://github.com/avifenesh/social-creator/archive/refs/tags/v1.0.0.zip) and extract it to a new folder. Enter the folder containing `install.py` and this document.
+
+There is no login requirement for the public source. Check the available disk space and review the scripts before executing them. Use the current agent’s row below. Keep this repository separate from client projects. A normal install does not require administrator access. Leave OS prompts and decisions on additional access to the user.
+
+## Installation
+
+This is a local skill package. It needs a desktop agent with file and terminal access, an internet connection for setup, a supported 64-bit desktop and space for runtimes and models. The full model files alone are about 5.6 GB. Allow additional room for the tools, downloads, package caches and projects. An Apple Silicon test used about 9 GB inside the install directory. CPU, OS and package availability affect support. No posting, account connection, payment or operating system administration is part of setup.
+
+Run the setup command from the directory containing this file. The commands below install the full profile. Existing public package managers remain unchanged. On macOS and Linux the bootstrap uses sh, curl, unzip and shasum or sha256sum. On Windows use PowerShell. An existing uv is reused when present. Otherwise setup downloads a pinned uv wheel and checks the binary archive hash before extracting uv. Python is managed by uv. No persistent shell profile change is necessary.
+
+| Current agent | macOS or Linux | Windows PowerShell |
+| --- | --- | --- |
+| Codex or user-level Agent Skills | `sh setup.sh --agent codex` | `& .\setup.ps1 --agent codex` |
+| Claude Code | `sh setup.sh --agent claude` | `& .\setup.ps1 --agent claude` |
+| Both | `sh setup.sh --agent both` | `& .\setup.ps1 --agent both` |
+
+For another host that supports SKILL.md folders, use `--agent custom --skills-dir PATH` with the host's documented per-user location. For hosts without this convention, the installed files can be read manually. Automatic discovery depends on the host. A chat without access to the local computer cannot perform this setup. Respect OS security prompts, managed-device policies and model terms. When script execution is restricted and uv is already available, the equivalent direct command is `uv run --no-project --no-config --python 3.12 install.py --agent codex` with the chosen target substituted.
+
+The default profile is full. Add `--plan` to check locations and collisions before installation. This can initialize the Python runtime. Use `--profile core` for a smaller install only if requested. It includes all seven skills, project tracking, the FFmpeg scripts, local layouts, captions from supplied text, motion and sample renders. Run the full command again for the advanced tools. It reuses verified files. A second run of this release reuses verified downloads and stops before replacing edited or unrelated skills. A different release needs its own migration. Keep project folders outside the tool directory.
+
+## Check the result
+
+The runtime is in `~/.social-creator`. The seven skills live in `~/.agents/skills` for Codex and `~/.claude/skills` for Claude Code, or in the selected custom directory. Each skill contains its actual launcher path. If a session caches its skills, open a fresh conversation and check the skill menu. If no discovery interface is available, report that registration was verified only on disk.
+
+- On macOS and Linux, run `"$HOME/.social-creator/social-edit" health` and `"$HOME/.social-creator/social-edit" selftest`.
+- On Windows PowerShell, run `& "$HOME\.social-creator\social-edit.cmd" health` and `& "$HOME\.social-creator\social-edit.cmd" selftest`.
+- Read `~/.social-creator/report.json`. A successful installation returns 0. Code 2 after installation means a component is missing. Review the exact error, resolve only authorized local issues, then repeat the same command. If a required binary, package, browser system library or network source is blocked, report it explicitly. Never weaken system policy or substitute an unchecked download.
+- Show the results at `~/.social-creator/example/card/01.png` and `~/.social-creator/example/sample.mp4`. The silent two-second clip contains an AAC test track. The smoke test renders, probes and imports both files, makes a contact sheet, records an example preference, selects a time range and checks the project.
+- A successful smoke test establishes core functionality. Model files are checked on download. Individual creative outputs and real accounts require separate checks. Some builds use FFmpeg deshake for basic stabilization. The extra vid.stab controls require a build with those filters.
+
+Start a job with `$social-creator` or the host's skill menu. The additional skills are social-taste, social-selects, social-design, social-reel, social-review and social-tools. Use reference examples with permission. The sample preference is temporary and never becomes a brand rule.
+
+## Software and data
+
+The package includes the editing scripts from [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) 4.40.8 with a local stabilization fallback, its MIT license, and a sample IBM Plex Hebrew font with its license. FFmpeg and ffprobe are retrieved from [Jellyfin FFmpeg](https://github.com/jellyfin/jellyfin-ffmpeg/releases/tag/v8.1.3-2). Source URLs and pinned checksums for downloads are recorded in app/ffmpeg.json, app/assets.json, app/models.json, the platform bootstraps and the Node lockfile. Python wheels and their dependencies are installed via uv. Review the licenses of the tools, models and any content for the intended use. This package grants no rights to client material or third-party assets.
+
+The complete profile adds Hebrew and English speech recognition, OCR, masks, separation, cleanup, local image and motion drafts, and Blender via its Python runtime. Some packages are unavailable on Intel Macs and ARM systems. Use the report for actual status. Local generation defaults to CPU. An authorized compatible accelerator may improve speed. The Runway package is a client only. Connected image, narration and soundtrack services depend on the manager’s own agent, permissions and plan. No subscription or access to another user's account is included. No client folder is scanned at installation.
+
+[Codex skill locations](https://developers.openai.com/codex/skills/) · [Claude Code skill locations](https://code.claude.com/docs/en/skills) · [Python via uv](https://docs.astral.sh/uv/guides/install-python/)

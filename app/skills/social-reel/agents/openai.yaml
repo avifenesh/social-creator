@@ -1,0 +1,4 @@
+interface:
+  display_name: "Social Reel"
+  short_description: "Edit speech, footage, sound and Hebrew subtitles"
+  default_prompt: "Use $social-reel to edit speech, footage, sound and Hebrew subtitles for this project."

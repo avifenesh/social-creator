@@ -1,0 +1,4 @@
+interface:
+  display_name: "Brand and Taste"
+  short_description: "Distill taste from choices and brand evidence"
+  default_prompt: "Use $social-taste to distill taste from choices and brand evidence for this project."

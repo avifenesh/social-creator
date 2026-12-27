@@ -1,0 +1,4 @@
+interface:
+  display_name: "Social Design"
+  short_description: "Design feed posts, Stories, carousels and covers"
+  default_prompt: "Use $social-design to design feed posts, Stories, carousels and covers for this project."

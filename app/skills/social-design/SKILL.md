@@ -1,0 +1,20 @@
+---
+name: social-design
+description: Write or design Facebook posts, Instagram carousels, Story sequences or Reel covers from approved materials.
+---
+
+# Design for the placement
+
+Use the current brief and approved visuals. Anchor the opening to one concrete detail the viewer can see. Give them a reason to keep reading. Remove filler, validate any numbers, and finish on one useful decision or invitation.
+
+- **Facebook**. Give context in natural paragraphs, show the relevant detail in one image and use a real link when helpful. The picture need not repeat the full post.
+- **Instagram carousel**. Make the cover work alone. Each next card answers a question raised by the last. Alternate an overview with a specific crop or marked-up object. End with a useful takeaway. Include numbered images, copy and one visual description per slide.
+- **Story**. Design a short sequence with a real interaction in mind. Leave space and describe the intended native sticker separately. Do not draw a fake interactive control over the media.
+- **Reel cover**. Pick a legible expression or demonstrative action. Verify the title at grid size and preview the crop used by the target account.
+- **Hebrew**. Set lang=he and dir=rtl, use a tested Hebrew font and isolate mixed-language tokens with bdi. Start the thought in Hebrew, break at phrase boundaries and inspect punctuation, digits, acronyms, prices and line endings on the exported pixels. Typeset all exact text on editable layers.
+
+Set `@@SET@@`. Author a trusted local HTML file with local assets and one fixed-size element per slide marked `data-card`. Put `data-check` on the text boxes that should be checked for overflow. Use `@@CALL@@ cards FILE.html NEW_DIR 1080 1350` or `@@CALL@@ capture FILE.html NEW_DIR 1080 1920`. These are working sizes. Check the actual placement before final export. Use `@@CALL@@ node script.cjs` for Sharp transforms. Run layout again after copy revisions and compare the affected cards. Keep editable source and the font license.
+
+Create missing illustrative assets only when appropriate. Distinguish a staged or synthetic illustration from evidence. Avoid implying an illustrated person is a real client. Never use a customer file as a demo without permission.
+
+Read the local install report at `@@REPORT@@` for available features. Keep client files local unless sharing is explicitly approved. The bundled example uses a sample font, never a default brand.

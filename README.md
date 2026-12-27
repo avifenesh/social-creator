@@ -1,0 +1,48 @@
+# Social Creator
+
+Turn a folder of clips, brand references and feedback into an editable Reel, carousel or Facebook post. Seven skills help an agent compare takes, record why it kept a shot, edit the footage and check the finished draft.
+
+[מדריך בעברית](docs/social-guide-he.pdf) · [בקשת התקנה להעתקה](prompt-he.txt) · [Setup details](SETUP.md)
+
+## התקנה בבקשה אחת
+
+פותחים במחשב סוכן עם גישה לקבצים ולהרצת פקודות, למשל Codex או Claude Code. מעתיקים את הבקשה הבאה לשיחה. הסוכן יוריד את הערכה ישירות מ־GitHub ויבדוק אותה עם קובצי דוגמה. אין צורך להוריד קובץ מראש.
+
+```text
+התקן את Social Creator לסוכן הזה במחשב שלי מתוך https://github.com/avifenesh/social-creator בגרסה v1.0.0. הורד את הגרסה לתיקייה חדשה, בדוק את קובצי ההתקנה ופעל לפי SETUP.md להתקנה מלאה בחשבון המשתמש שלי. שמור על הקבצים וההגדרות הקיימים. אל תעלה חומרים, תחבר חשבונות, תשלם או תפרסם. בדוק את כל שבע המיומנויות, הרץ את בדיקות העריכה והצג לי את הכרטיס בעברית ואת הסרטון לדוגמה. דווח בעברית מה עובד ומה חסר.
+```
+
+בסיום אמורים להופיע כרטיס בעברית וסרטון שקט של שתי שניות. אם רשימת המיומנויות עוד לא התעדכנה, פתחו שיחה חדשה באותו סוכן. אפשר לבקש התקנה בסיסית באמצעות `--profile core` כדי להתחיל בלי להוריד מודלים.
+
+## Install with one prompt
+
+Paste this into a desktop agent that can download files and run local commands. The agent handles setup. A browser-only chat cannot install software on your computer.
+
+```text
+Install Social Creator for this agent on my computer from https://github.com/avifenesh/social-creator at tag v1.0.0. Fetch that version into a new folder, inspect the setup files and follow SETUP.md for a full installation under my user account. Preserve existing files and settings. Do not upload my material, connect accounts, spend money or publish. Verify all seven skills, run the editing checks, show me the Hebrew sample card and video, and report what works and what is missing.
+```
+
+The setup writes to your user account. It renders a Hebrew card and a silent two-second video, imports both and checks a sample edit. Ask to see the installation report if any component is missing. A fresh chat may be needed for skill discovery.
+
+| Profile | Included |
+| --- | --- |
+| Full, the default | All seven skills and the core tools, plus local speech recognition, speaker detection, OCR, masks, audio processing, generation and Blender tools where supported. |
+| Core | All seven skills, project history, clip selection, FFmpeg, editable layouts, motion and captions from supplied text. Ask for `--profile core`. |
+
+The full profile downloads about 5.6 GB of model files. A full Apple Silicon install used about 9 GB in the installation directory, plus caches. Windows, macOS and Linux package availability varies by processor and OS. The installer records missing components. Connected media services depend on the user's account. Installation needs internet access and does not connect social accounts or publish content.
+
+## First project
+
+> Use $social-creator on the clips I shared. Compare the opening takes, use the first reference for pacing and the second for type, and show the exact source ranges you kept. Deliver a vertical draft, a cover and a caption. Keep the originals and flag anything that needs approval.
+
+| Skill | Purpose |
+| --- | --- |
+| `social-creator` | Plan a job and route it through the relevant skills. |
+| `social-taste` | Separate confirmed brand preferences, observations and one-off feedback. |
+| `social-selects` | Compare takes and keep a record of timecodes and choices. |
+| `social-design` | Lay out posts, covers, Stories and carousels, including right-to-left text. |
+| `social-reel` | Cut video, edit sound, time captions and keep a clean master. |
+| `social-review` | Review the draft and check changes against the last version. |
+| `social-tools` | Find the media commands and check the installed runtime. |
+
+Keep client projects separate and use only authorized material. [SETUP.md](SETUP.md) covers supported hosts, command lines, installation paths, checks and recovery. The bundled [FFmpeg skill scripts](app/vendor/ffmpeg-skill/LICENSE) and [IBM Plex font](app/fonts/Plex-LICENSE.txt) retain their licenses.

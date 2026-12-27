@@ -1,0 +1,147 @@
+{
+  "ivrit-ai/whisper-large-v3-turbo-ct2": [
+    "72ad623a37947395efcc3933132353790e5a12f5",
+    {
+      "model.bin": [
+        "db2a2265aa012c16c7db9edda3d699c99f984efdd3f2e22a72a8ce7e9720f3a2",
+        1617884968
+      ],
+      "vocabulary.json": [
+        "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
+        1068114
+      ],
+      "config.json": [
+        "c805eff43fc2a1d00d5cfa315e4b2230895f34994257c185959808a116e7c4f0",
+        1405
+      ],
+      "tokenizer.json": [
+        "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+        2710337
+      ],
+      "preprocessor_config.json": [
+        "654cf18d3e163b948ceaf9766da56ce0b52de265d58673cf61c9376f126bd499",
+        357
+      ]
+    }
+  ],
+  "Systran/faster-whisper-base.en": [
+    "3d3d5dee26484f91867d81cb899cfcf72b96be6c",
+    {
+      "model.bin": [
+        "2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef",
+        145216508
+      ],
+      "config.json": [
+        "f3bc3821e9fc76a27bae538e11ae5b677dcdd352b4600429ce7951d398569aeb",
+        2227
+      ],
+      "tokenizer.json": [
+        "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df",
+        2128466
+      ],
+      "vocabulary.txt": [
+        "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf",
+        422309
+      ]
+    }
+  ],
+  "facebook/sam2.1-hiera-tiny": [
+    "de431c4043854a71d8101e17995dfe596bf101a5",
+    {
+      "model.safetensors": [
+        "48c14467e5cf9e51870511feb72c89688e82dd74523142c0538b663e193ac2a7",
+        155908064
+      ],
+      "config.json": [
+        "860aff9751b139d83a4ad7df1e5535416fded533e0ead02625edbefcb9953cce",
+        5695
+      ],
+      "processor_config.json": [
+        "f8a68e865cfad115c1c2763f3d93eca7b1c622da06da2a9273eb437fb2389b6d",
+        95
+      ],
+      "video_preprocessor_config.json": [
+        "9fccfe5f464ec38c2f236d0e6a68e95511c80c22132fc2fa4b9f7b65f24fad95",
+        705
+      ],
+      "preprocessor_config.json": [
+        "6ebf229ee259368ce4a8d4f2fe893a72b053023710853e257253939e601f583d",
+        683
+      ]
+    }
+  ],
+  "stable-diffusion-v1-5/stable-diffusion-v1-5": [
+    "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+    {
+      "model_index.json": [
+        "e2f6f22e274374010aec30c79eb2d6e53fff4a36ac0225523a92cb2d41a83347",
+        541
+      ],
+      "tokenizer/tokenizer_config.json": [
+        "00439066fcba73de57644cf41e4e3b9f2dbb09d7f3fc2005898ba52399045882",
+        806
+      ],
+      "tokenizer/special_tokens_map.json": [
+        "c4864a9376a8401918425bed71fc14fc0e81f9b59ec45c1cf96cccb2df508eac",
+        472
+      ],
+      "tokenizer/merges.txt": [
+        "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+        524619
+      ],
+      "tokenizer/vocab.json": [
+        "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+        1059962
+      ],
+      "scheduler/scheduler_config.json": [
+        "699cce92eb7c122e2eb7dfdea78e6187fda76a5ed4a8e42319b85610e620e091",
+        308
+      ],
+      "text_encoder/config.json": [
+        "845df614cb9327ae7bbea027316246fae917827407da6df13572e41b5f93b4cc",
+        617
+      ],
+      "text_encoder/model.fp16.safetensors": [
+        "77795e2023adcf39bc29a884661950380bd093cf0750a966d473d1718dc9ef4e",
+        246144864
+      ],
+      "unet/config.json": [
+        "78f474de6bab3d893868f37be97b636ae65c0df3073ed3256ca458ff599b5f96",
+        743
+      ],
+      "unet/diffusion_pytorch_model.fp16.safetensors": [
+        "c83908253f9a64d08c25fc90874c9c8aef9a329ce1ca5fb909d73b0c83d1ea21",
+        1719125304
+      ],
+      "safety_checker/config.json": [
+        "5dd77a06cbd9b155060bd58deb81ffd1aafc1c6d7970acac674c1128bd4edfe2",
+        4723
+      ],
+      "safety_checker/model.fp16.safetensors": [
+        "08902f19b1cfebd7c989f152fc0507bef6898c706a91d666509383122324b511",
+        608018440
+      ],
+      "feature_extractor/preprocessor_config.json": [
+        "2a1da83b5e1032aaeef397552ddb408dca0d8cd1dc58f61bf6abf38d6f33a0a2",
+        342
+      ],
+      "vae/config.json": [
+        "786a7d21647ddea6a04b9675c03d3cb45e90a2f3c6da5fbda2c54ade040036de",
+        547
+      ],
+      "vae/diffusion_pytorch_model.fp16.safetensors": [
+        "4fbcf0ebe55a0984f5a5e00d8c4521d52359af7229bb4d81890039d2aa16dd7c",
+        167335342
+      ]
+    }
+  ],
+  "ByteDance/AnimateDiff-Lightning": [
+    "027c893eec01df7330f5d4b733bc9485ee02e8b2",
+    {
+      "animatediff_lightning_4step_diffusers.safetensors": [
+        "8f3330914edd8fc2ee5659e6944323858feb0ec21cc913789202d043f69b5e17",
+        907702248
+      ]
+    }
+  ]
+}

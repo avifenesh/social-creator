@@ -1,0 +1,4 @@
+interface:
+  display_name: "Social Review"
+  short_description: "Check edits, crops, captions, claims and versions"
+  default_prompt: "Use $social-review to check edits, crops, captions, claims and versions for this project."

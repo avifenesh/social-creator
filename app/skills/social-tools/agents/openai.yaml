@@ -1,0 +1,4 @@
+interface:
+  display_name: "Social Tools"
+  short_description: "Run local media tools on this computer"
+  default_prompt: "Use $social-tools to run local media tools on this computer for this project."
