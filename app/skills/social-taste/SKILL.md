@@ -1,11 +1,15 @@
 ---
 name: social-taste
-description: Infer an account’s visual and editorial taste from references, prior posts and feedback, or revise its project profile. העדפות מותג ומשוב.
+description: Learn a social manager's creative preferences across projects from examples, saves, choices and corrections. Separate brand rules and check predictions. לימוד הטעם האישי והעדפות המותג.
 ---
 
 # Taste and brand evidence
 
 Work in the specified brand's project. Never use another client's material as a default. Use `@@SET@@`. If the account has an owner guide, retrieve it now and verify revision and claims again before delivery. Keep private notes out of public files.
+
+For personal learning, returning managers, feedback to remember or an unseen comparison, read [learning](references/learning.md) first. Use the same manager ID across agents. Read `@@CALL@@ profile PATH --manager ID` before choosing. Compare what the manager says, makes, saves and turns down. Show what would change in the next edit. Only confirmed decisions become reusable defaults. Never infer a personal rule from one client's requirement.
+
+For a single project or a manager who hasn't opted in, keep evidence here.
 
 1. Inspect actual approved work and any rejected examples. Look at opening and closing frames, typography, pace, pauses, cropping, sound, point of view, phrasing, recurring decisions and what the brand never promises. A reference sent for lighting alone is evidence for lighting alone.
 2. Build a compact comparison. For each element record the source, observable detail, reason if known, where it applies and confidence. Separate brand requirements, a person's confirmed preferences, current campaign constraints and your hypotheses. Frequency and engagement are clues. A choice of an entire post cannot prove a preference for each design detail.

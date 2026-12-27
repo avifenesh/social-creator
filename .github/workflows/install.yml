@@ -35,8 +35,9 @@ jobs:
         shell: bash
         run: |
           set -eu
-          sh setup.sh --agent both --profile "$PROFILE" --home "$RUNNER_TEMP/social check"
+          sh setup.sh --agent all --profile "$PROFILE" --home "$RUNNER_TEMP/social check"
           python3 tests/smoke.py "$RUNNER_TEMP/social check" "$PROFILE"
+          python3 tests/managers.py "$RUNNER_TEMP/social check"
           python3 tests/jobs.py "$RUNNER_TEMP/social check"
       - name: Set up on Windows
         if: runner.os == 'Windows'
@@ -45,9 +46,11 @@ jobs:
           $location = Join-Path $env:RUNNER_TEMP 'social check'
           $originalPreference = $env:UV_PYTHON_PREFERENCE
           $originalEncoding = $env:PYTHONUTF8
-          & .\setup.ps1 --agent both --profile $env:PROFILE --home $location
+          & .\setup.ps1 --agent all --profile $env:PROFILE --home $location
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($originalPreference -ne $env:UV_PYTHON_PREFERENCE -or $originalEncoding -ne $env:PYTHONUTF8) { throw "Setup changed the calling environment" }
           python tests/smoke.py $location $env:PROFILE
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/managers.py $location
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/jobs.py $location

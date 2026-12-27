@@ -6,11 +6,13 @@ Turn a folder of clips, brand references and feedback into an editable Reel, car
 
 ## התקנה בבקשה אחת
 
-פותחים במחשב סוכן עם גישה לקבצים ולהרצת פקודות, למשל Codex או Claude Code. מעתיקים את הבקשה הבאה לשיחה. הסוכן יוריד את הגרסה היציבה האחרונה מ־GitHub ויבדוק אותה עם קובצי דוגמה. אין צורך להוריד קובץ מראש.
+פותחים במחשב סוכן עם גישה לקבצים ולהרצת פקודות, למשל Codex, Claude Code או Antigravity. מעתיקים את הבקשה הבאה לשיחה. הסוכן יוריד את הגרסה היציבה האחרונה מ־GitHub ויבדוק אותה עם קובצי דוגמה. אין צורך להוריד קובץ מראש.
 
 ```text
 התקן את Social Creator לסוכן הזה במחשב שלי. פתח את https://github.com/avifenesh/social-creator/releases/latest ובדוק מהי הגרסה היציבה האחרונה. הורד אותה לתיקייה חדשה, ודא שתג הגרסה תואם, בדוק את קובצי ההתקנה ופעל לפי SETUP.md להתקנה מלאה בחשבון שלי. אם הערכה מותקנת, בדוק שהעדכון נתמך ושמור על הקבצים וההגדרות שלי. אל תעלה חומרים, תחבר חשבונות, תשלם או תפרסם. בדוק את שבע המיומנויות והצג את הכרטיס בעברית ואת סרטון הבדיקה. דווח בעברית איזו גרסה הותקנה, מה עובד ומה חסר. תן לי בקשה ראשונה לבדיקה בשיחה חדשה.
 ```
+
+[איך מלמדים את הסוכן מה אתם אוהבים](https://avifenesh.github.io/social-creator/#taste) · בקשו ממנו להשוות בחירות שלכם, לשמור רק מה שאישרתם ולנסות לנחש איזו גרסה תבחרו בפעם הבאה. לכל מנהל ומנהלת יש פרופיל מקומי נפרד.
 
 בסיום אמורים להופיע כרטיס בעברית וסרטון שקט של שתי שניות. אם רשימת המיומנויות עוד לא התעדכנה, פתחו שיחה חדשה באותו סוכן. אפשר לבקש התקנה בסיסית באמצעות `--profile core` כדי להתחיל בלי להוריד מודלים.
 
@@ -47,7 +49,7 @@ The full profile downloads about 5.6 GB of model files. A full Apple Silicon ins
 
 ## Work from a shoot
 
-Start a new session with `$social-creator` in Codex or `/social-creator` in Claude Code. Ask for two openings from the same shoot. Keep the rest of the edit identical. Choose one after viewing the private comparison. Give the agent a specific revision and ask to see what changed in the picture, timing, captions and sound.
+Start a new session with `$social-creator` in Codex or `/social-creator` in Claude Code or AGY. Ask for two openings from the same shoot. Keep the rest of the edit identical. Choose one after viewing the private comparison. Give the agent a specific revision and ask to see what changed in the picture, timing, captions and sound.
 
 The [draft handoff](app/skills/social-review/references/delivery.md) checks the tracked inputs again and copies only the named files into a new local folder. The private project keeps the editable work, decisions and history. [Supplied results](app/skills/social-creator/references/results.md) can inform a later cut. No publishing account is connected. See [update and recovery](SETUP.md#update-or-recover-an-installation) for repeat installations.
 

@@ -37,4 +37,6 @@ For project actions see `@@CALL@@ --help` and the neighboring social-creator, so
 
 The bilingual catalogue is descriptive. Try `@@CALL@@ tools תמלול` or tools transcribe. Confirm the installed profile and last sample before promising an operation. Supplied cues work independently of ASR. If a model is unavailable, offer supplied captions. Do not describe an import or model download as a successful transcription. Before delivery use social-review.
 
+For private learning use social-taste. Its study, signature, profile, preference, predict and score commands use one local profile per manager and brand. Keep the profile outside exports.
+
 Read the local install report at `@@REPORT@@` for available features. Keep client files local unless sharing is explicitly approved. The bundled example uses a sample font, never a default brand.

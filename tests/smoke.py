@@ -12,13 +12,17 @@ report = json.loads((root / "report.json").read_text(encoding="utf-8"))
 assert report["status"] == "ready", report["status"]
 assert report["profile"] == sys.argv[2]
 assert len(report["skills"]) == 7
-for host in (".agents", ".claude"):
+for host in (".agents", ".claude", ".gemini/config"):
     for name in report["skills"]:
         d = home / host / "skills" / name
         s = (d / "SKILL.md").read_text(encoding="utf-8")
         assert f"name: {name}\n" in s and "@@" not in s and "social-edit" in s, name
         assert (d / "agents/openai.yaml").is_file()
-    for name, ref in [("social-creator", "results"), ("social-review", "delivery")]:
+    for name, ref in [
+        ("social-creator", "results"),
+        ("social-review", "delivery"),
+        ("social-taste", "learning"),
+    ]:
         resource = home / host / "skills" / name / "references" / (ref + ".md")
         assert "@@" not in resource.read_text(encoding="utf-8")
 cli = root / ("social-edit.cmd" if os.name == "nt" else "social-edit")

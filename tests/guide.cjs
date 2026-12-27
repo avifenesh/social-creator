@@ -93,6 +93,10 @@ async function test(browser, mobile) {
   assert.ok(await p.locator('#test[open]').count());
   const topics = await p.locator('.pages article').evaluateAll((nodes) => nodes.map((n) => n.id));
   assert.equal(topics.length, 9);
+  if (mobile) await click('.nav-toggle');
+  await click('.mast a[href="#taste"]');
+  await p.waitForSelector('article#taste:visible');
+  assert.equal(await p.locator('#taste .copy').count(), 4);
   await click('.hero-actions .text-link');
   await p.waitForURL((u) => u.hash === '#examples');
   await chapter('brief');
@@ -124,7 +128,7 @@ async function test(browser, mobile) {
       }
     }
   }
-  assert.equal(prompts, 12);
+  assert.equal(prompts, 15);
   assert.equal(await p.locator('#next').isDisabled(), true);
   await click('#prev');
   assert.equal(await p.locator('article:visible').getAttribute('id'), 'insights');

@@ -137,7 +137,7 @@
           ><img src="mark.svg?v=studio" width="42" height="42" alt="" /><bdi>Social Creator</bdi></a
         >
         <nav id="sections" aria-label="ניווט במדריך">
-          <a href="#setup">התקנה</a><a href="#examples">דוגמאות לשיחה</a><a href="#skills">המיומנויות</a
+          <a href="#setup">התקנה</a><a href="#examples">דוגמאות לשיחה</a><a href="#taste">הטעם שלי</a><a href="#skills">המיומנויות</a
           ><a href="#faq">שאלות נפוצות</a>
         </nav>
         <div class="tools">
@@ -238,7 +238,7 @@
                 <span>1</span>
                 <div>
                   <h3>פותחים שיחה עם הסוכן במחשב</h3>
-                  <p>למשל <bdi>Codex</bdi> או <bdi>Claude Code</bdi>, עם גישה לקבצים, לאינטרנט ולהרצת פקודות.</p>
+                  <p>למשל <bdi>Codex</bdi>, <bdi>Claude Code</bdi> או <bdi>Antigravity (AGY)</bdi>, עם גישה לקבצים, לאינטרנט ולהרצת פקודות.</p>
                 </div>
               </li>
               <li>
@@ -300,7 +300,7 @@
               ><svg class="i i-left" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-left" /></svg></a
             ><a href="#taste"
               ><svg class="i i-focus" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-focus" /></svg
-              ><span>העדפות המותג</span
+              ><span>הטעם האישי והמותג</span
               ><svg class="i i-left" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-left" /></svg></a
             ><a href="#shots"
               ><svg class="i i-video" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-video" /></svg
@@ -333,7 +333,7 @@
             ><select id="picker">
               <option value="cover">בחירת קאבר</option>
               <option value="brief">מסירת בריף</option>
-              <option value="taste">העדפות המותג</option>
+              <option value="taste">הטעם האישי והמותג</option>
               <option value="shots">בחירת שוטים לריל</option>
               <option value="formats">התאמה לערוץ</option>
               <option value="revision">תיקון נקודתי</option>
@@ -416,11 +416,20 @@
               </div>
             </article>
             <article id="taste">
-              <h3 tabindex="-1">מה הסוכן ילמד מהתיקונים שלכם?</h3>
-              <p class="intro">
-                אפשר לתת לסוכן גרסה שאושרה לצד גרסה שנפסלה. בקשו ממנו להסביר מה השתנה ביניהן. אחר כך תקנו את המסקנה
-                שלו.
-              </p>
+              <h3 tabindex="-1">איך הסוכן לומד את הטעם שלכם?</h3>
+              <p class="intro">שמעתם את עצמכם אומרים ״זה יפה, אבל זה לא אני״? תנו לסוכן גם את הגרסה שבחרתם וגם את זו שירדה בעריכה. ספרו לו מה הכריע.</p>
+              <p class="aside">אפשר להתחיל משתי גרסאות. אם יש לכם תיקייה של פוסטים שפרסמתם, רפרנסים ששמרתם או הערות על טיוטות, צרפו גם אותה. סמנו מה שייך לכל לקוח.</p>
+              <div class="request">
+                <div class="request-title">
+                  <h4>היכרות עם הטעם שלי</h4>
+                  <button type="button" data-copy="prompt-13" class="copy compact">
+                    <svg class="i i-copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy" /></svg
+                    ><svg class="i i-done" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-done" /></svg
+                    ><span>העתקה</span>
+                  </button>
+                </div>
+                <p id="prompt-13">למד את הטעם שלי מהחומרים שבחרתי ב[תיקייה]. קרא לפרופיל שלי [כינוי]. השווה בין מה שפרסמתי, מה שפסלתי ומה ששמרתי להשראה. הסתכל גם על התמונות והסרטונים. הראה לי מה חוזר אצלי, מה ייחודי לכל מותג ועל מה אתה עדיין מנחש. שמור במחשב רק את ההעדפות שאאשר, בלי להעביר חומרים בין לקוחות.</p>
+              </div>
               <p class="line">
                 <b>הסוכן</b><span>בשני הקאברים שאושרו הספל מופיע על רקע בהיר. לשמור רקע בהיר כהעדפה לכל המותג?</span>
               </p>
@@ -437,6 +446,29 @@
               </p>
               <div class="request">
                 <div class="request-title">
+                  <h4>תיקון שהסוכן יזכור</h4>
+                  <button type="button" data-copy="prompt-14" class="copy compact">
+                    <svg class="i i-copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy" /></svg
+                    ><svg class="i i-done" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-done" /></svg
+                    ><span>העתקה</span>
+                  </button>
+                </div>
+                <p id="prompt-14">בפרופיל [כינוי], זכור שאני אוהבת לפתוח בפעולה ורק אחר כך להסביר. אצל [שם המותג] חשוב גם לראות את הידית בקאבר. את הכותרת הורדנו רק הפעם. הראה לי מה תזכור לפרויקט הבא ומה יישאר כאן.</p>
+              </div>
+              <div class="request">
+                <div class="request-title">
+                  <h4>בדיקה על דוגמאות חדשות</h4>
+                  <button type="button" data-copy="prompt-15" class="copy compact">
+                    <svg class="i i-copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy" /></svg
+                    ><svg class="i i-done" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-done" /></svg
+                    ><span>העתקה</span>
+                  </button>
+                </div>
+                <p id="prompt-15">פתח את הפרופיל [כינוי] עבור [שם המותג]. הנה זוגות של גרסאות שעדיין לא ראית. רשום מראש איזו תמונה ואיזה ניסוח אבחר בכל זוג. חכה לתשובות שלי, ואז הראה לי בכמה בחירות צדקת בכל תחום. לפני שתעדכן העדפה, שאל מה הכריע.</p>
+              </div>
+              <p class="aside">בשיחה חדשה כתבו ״פתח את הפרופיל [כינוי] עבור [שם המותג]. מה היית בוחר מהצילומים של היום, ולמה?״ אותו כינוי עובד גם כשעוברים בין הסוכנים באותו חשבון במחשב.</p>
+              <div class="request">
+                <div class="request-title">
                   <h4>ניתוח דוגמאות של מותג</h4>
                   <button type="button" data-copy="prompt-3" class="copy compact">
                     <svg class="i i-copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy" /></svg
@@ -446,7 +478,6 @@
                 </div>
                 <p id="prompt-3">השווה את הגרסה שאושרה לגרסה שנפסלה. ליד כל הבדל ציין מה ראית בקבצים ומה אתה משער. שאל אותי מה הכריע. שמור בתיק הפרויקט רק את ההעדפות שאאשר, וציין על אילו תוצרים הן חלות. תן לי קישור לקובץ ששמרת.</p>
               </div>
-              <p class="aside">בשיחה הבאה שאלו ״מה שמרת לקאברים של הקולקציה? מה היה חריג רק לסטורי של אתמול?״</p>
             </article>
             <article id="shots">
               <h3 tabindex="-1">איך רואים מה הסוכן בחר לפני שהוא עורך?</h3>
@@ -734,11 +765,11 @@
             <h2 id="skills-title">שבע מיומנויות <br />בסוכן אחד</h2>
             <p>
               אפשר לתאר את המשימה במילים שלכם או לקרוא למיומנות מסוימת. <span class="interactive">בחרו את הסוכן שלכם והעתיקו את שם המיומנות לתחילת השיחה.</span>
-              <noscript>ב־Codex המיומנות מתחילה בסימן דולר וב־Claude Code בלוכסן.</noscript>
+              <noscript>ב־Codex המיומנות מתחילה בסימן דולר וב־Claude Code וב־AGY בלוכסן.</noscript>
             </p>
             <div class="switch" role="group" aria-label="בחירת סוכן" dir="ltr">
               <button type="button" aria-pressed="true" data-prefix="$">Codex</button
-              ><button type="button" aria-pressed="false" data-prefix="/">Claude Code</button>
+              ><button type="button" aria-pressed="false" data-prefix="/">Claude Code / AGY</button>
             </div>
           </div>
           <ul>
@@ -751,7 +782,7 @@
               </button>
             </li>
             <li>
-              <div>מפרידה בין טעם, הנחיות המותג ובקשה חד־פעמית.</div>
+              <div>לומדת מהבחירות שלכם ומפרידה בין טעם אישי, כללי מותג ובקשות חד־פעמיות.</div>
               <button dir="ltr" class="copy code" data-copy="skill-taste" aria-label="העתקת המיומנות social-taste">
                 <code id="skill-taste">$social-taste</code
                 ><svg class="i i-copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy" /></svg

@@ -21,4 +21,6 @@ Even when called directly, resolve the named brand and current project first. Be
 
 For a production handoff, always run social-review and its delivery steps. If the user requests ideas or a preview, stop there.
 
+Check visual and voice decisions separately before selecting the crop, layout and opening line. Show which choice changes because of the profile. When a manager profile is authorized, use `@@CALL@@ resolve PATH CHANNEL --placement PLACEMENT --manager ID` for each relevant channel (visual, voice, idea or sound). Include --job and --collection where applicable. Read social-taste for conflicts or updates.
+
 Read the local install report at `@@REPORT@@` for available features. Keep client files local unless sharing is explicitly approved. The bundled example uses a sample font, never a default brand.

@@ -50,11 +50,19 @@ def resolve(root, a):
                 continue
             if x["scope"] not in (a.scope, "*"):
                 continue
-            if any(x.get(k) and x[k] != v for k, v in ctx.items()):
+            if any(
+                x.get(k) and x[k] != v for k, v in ctx.items() if k != "element" or v
+            ):
                 continue
             if x["status"] == "exception" and not x.get("job"):
                 continue
             rules.append(dict(x, origin="project" if project == root else "prior"))
+    if getattr(a, "manager", None):
+        import manager
+
+        saved = manager.run(root, a, manager.defaults)
+        local = {r.get("element") for r in rules if r["status"] != "candidate"}
+        rules.extend(r for r in saved if r["element"] not in local)
     chosen = [r for r in rules if r["status"] != "candidate"]
     active = [
         r
@@ -354,9 +362,13 @@ def commands(s):
         q.set_defaults(handler=func)
         return q
 
+    import manager
+
+    manager.commands(cmd)
     q = cmd("resolve", resolve, "Read applicable preferences and exceptions")
     q.add_argument("scope")
     scope(q)
+    q.add_argument("--manager", help="Opt into this manager's confirmed defaults")
     q.add_argument("--profile", type=Path, help="Explicit same-brand prior project")
     q = cmd(
         "choices",

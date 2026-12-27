@@ -16,10 +16,14 @@ import zipfile
 from pathlib import Path
 from time import monotonic
 
-VERSION = "v1.1.0"
+VERSION = "v1.2.0"
+PREVIOUS = {
+    "df2221f1435e4c3b88e5b4c3a8c1ef58115ddbd23b27a2277c4bce67396ea5b5": "v1.1-manifest.json",
+}
 LEGACY = "9d8d3154650e67e074a7da532d372aa9ccb4146ca5e63dd68872f57508eaef90"
 SRC = Path(__file__).resolve().parent
 WIN = os.name == "nt"
+PREVIOUS[LEGACY] = "v1-manifest.json"
 SUFFIX = ".exe" if WIN else ""
 B = "Scripts" if WIN else "bin"
 OS = {"Darwin": "mac", "Windows": "win", "Linux": "linux"}[platform.system()]
@@ -37,7 +41,9 @@ parser.add_argument(
     help="Alternate test home. Does not change the OS account.",
 )
 parser.add_argument(
-    "--agent", choices=["both", "codex", "claude", "custom"], default="both"
+    "--agent",
+    choices=["all", "agy", "both", "codex", "claude", "custom"],
+    default="both",
 )
 parser.add_argument("--skills-dir", type=Path, help="For a custom skills host")
 parser.add_argument("--plan", action="store_true")
@@ -45,7 +51,7 @@ change = parser.add_mutually_exclusive_group()
 change.add_argument(
     "--upgrade",
     action="store_true",
-    help="Upgrade a managed v1.0.0 installation or resume an interrupted upgrade",
+    help="Upgrade a managed v1.0.0 or v1.1.0 installation or resume an interrupted upgrade",
 )
 change.add_argument(
     "--rollback",
@@ -85,10 +91,13 @@ SKILLS = [
     if (f / "SKILL.md").is_file()
 ]
 TARGETS = []
-if args.agent in ("codex", "both"):
+AGY = HOME / ".gemini/config/skills"
+if args.agent in ("codex", "both", "all"):
     TARGETS.append(HOME / ".agents/skills")
-if args.agent in ("claude", "both"):
+if args.agent in ("claude", "both", "all"):
     TARGETS.append(HOME / ".claude/skills")
+if args.agent in ("agy", "all"):
+    TARGETS.append(AGY)
 if args.agent == "custom":
     if not args.skills_dir:
         parser.error("--agent custom requires --skills-dir")
@@ -243,6 +252,11 @@ def verified():
         )
     check(len(SKILLS) == 7, "Incomplete skill set")
     check(sha(SRC / "v1-manifest.json") == LEGACY, "Unexpected compatibility manifest")
+    check(
+        sha(SRC / "v1.1-manifest.json")
+        == "4b6dfb24cec2ab7cd5a597fcc70455cd0363b2000c53e61a2a02f067b1440792",
+        "Unexpected v1.1 compatibility manifest",
+    )
     payload = {k: v for k, v in files.items() if k.startswith("app/")}
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
@@ -706,7 +720,7 @@ def install(release):
     for d in TARGETS:
         prefix = (
             "/social-creator"
-            if d == HOME / ".claude/skills"
+            if d in (HOME / ".claude/skills", AGY)
             else "$social-creator"
             if d == HOME / ".agents/skills"
             else "social-creator"
@@ -723,7 +737,7 @@ def install(release):
         raise SystemExit(2)
 
 
-# v1 and v1.1 share the same runtime layout, dependency set and launcher. Keep
+# These releases share the same runtime layout, dependency set and launcher. Keep
 # model caches and every user project in place. Stage only owned program files.
 def payload(folder):
     return {
@@ -756,14 +770,21 @@ def content(path):
 
 
 def update(release):
-    old = payload("v1-manifest.json")
+    journal = ROOT / "upgrade-v1.2.json"
+    check(not journal.is_symlink(), "Preserve linked recovery data")
+    prior_edition = (
+        read(journal)["report"]["edition"]
+        if journal.is_file()
+        else (ROOT / "managed.txt").read_text().strip()
+    )
+    check(prior_edition in PREVIOUS, "Unsupported original edition")
+    old = payload(PREVIOUS[prior_edition])
     new = payload("manifest.json")
     check(
         old.keys() <= new.keys()
         and old["app/package-lock.json"] == new["app/package-lock.json"],
         "Incompatible runtime",
     )
-    journal = ROOT / "upgrade-v1.json"
     check(
         not journal.is_symlink() and not (ROOT / "managed.txt").is_symlink(),
         "Preserve linked installation",
@@ -782,23 +803,24 @@ def update(release):
     else:
         check(not args.rollback, "No previous version recorded")
         check(
-            (ROOT / "managed.txt").read_text().strip() == LEGACY,
+            (ROOT / "managed.txt").read_text().strip() == prior_edition,
             "Unsupported edition. Existing files preserved.",
         )
         previous = read(ROOT / "report.json")
         check(
-            previous.get("edition") == LEGACY and previous.get("status") == "ready",
+            previous.get("edition") == prior_edition
+            and previous.get("status") == "ready",
             "Finish or repair the original installation before upgrading",
         )
         history = dict(destination=release, report=previous, originals={})
     check(
-        content(ROOT / "managed.txt") in (LEGACY.encode(), release.encode()),
+        content(ROOT / "managed.txt") in (prior_edition.encode(), release.encode()),
         "Unrecognized installation marker",
     )
-    check(history["report"]["edition"] == LEGACY, "Invalid recovery journal")
+    check(history["report"]["edition"] == prior_edition, "Invalid recovery journal")
     previous = history["report"]
     remembered = [Path(d) for d in previous["locations"]]
-    allowed = [HOME / ".agents/skills", HOME / ".claude/skills", *TARGETS]
+    allowed = [HOME / ".agents/skills", HOME / ".claude/skills", AGY, *TARGETS]
     check(
         remembered and all(d in allowed for d in remembered),
         "Specify the original --agent custom --skills-dir path",
@@ -810,7 +832,7 @@ def update(release):
             if d in remembered:
                 continue
             if any(
-                content(d / name / ".social-creator") == LEGACY.encode()
+                content(d / name / ".social-creator") == prior_edition.encode()
                 for name in SKILLS
             ):
                 remembered.append(d)
@@ -870,7 +892,7 @@ def update(release):
                     if ROOT / name in staged
                     else (ROOT / name).read_bytes()
                 )
-        originals = dict(registrations(folder, LEGACY))
+        originals = dict(registrations(folder, prior_edition))
         for path, desired in registrations(SRC, release):
             base = next(d for d in TARGETS if path.is_relative_to(d))
             verify_plain(path, base)
@@ -881,9 +903,9 @@ def update(release):
             )
             if prior != desired:
                 staged[path] = (prior, desired)
-    staged[ROOT / "managed.txt"] = (LEGACY.encode(), release.encode())
+    staged[ROOT / "managed.txt"] = (prior_edition.encode(), release.encode())
     say(
-        "Restore v1.0.0" if args.rollback else "Upgrade to " + VERSION,
+        "Restore previous installation" if args.rollback else "Upgrade to " + VERSION,
         "after checking",
         len(staged),
         "managed files",
@@ -947,10 +969,10 @@ def main():
         "Preserve linked tool directory",
     )
     current = marker.read_text().strip() if marker.is_file() else None
-    journal = ROOT / "upgrade-v1.json"
+    journal = ROOT / "upgrade-v1.2.json"
     check(not journal.is_symlink(), "Preserve linked recovery data")
     interrupted = journal.is_file() and not read(journal).get("complete")
-    if args.rollback or (args.upgrade and (current == LEGACY or interrupted)):
+    if args.rollback or (args.upgrade and (current in PREVIOUS or interrupted)):
         wanted = TARGETS.copy()
         update(release)
         if args.rollback or args.plan:
@@ -962,14 +984,14 @@ def main():
             report["locations"]
         ):
             return
-    elif current == LEGACY or interrupted:
+    elif current in PREVIOUS or interrupted:
         raise RuntimeError(
-            "Managed v1.0.0 detected. Re-run with --upgrade to preserve this installation and enable rollback."
+            "Earlier managed release detected. Re-run with --upgrade to preserve this installation and enable rollback."
         )
     existing = ROOT / "report.json"
     if current == release and existing.is_file():
         prior = read(existing)
-        for dst in [HOME / ".agents/skills", HOME / ".claude/skills"]:
+        for dst in [HOME / ".agents/skills", HOME / ".claude/skills", AGY]:
             if str(dst) in prior.get("locations", []) and dst not in TARGETS:
                 TARGETS.append(dst)
     install(release)

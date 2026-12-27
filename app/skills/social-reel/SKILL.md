@@ -18,4 +18,6 @@ For a deliverable, resolve or create the private project and use `@@CALL@@ build
 
 For two requested openings, build straight cuts with one opening clip of equal length and the same continuation. Run `@@CALL@@ audition PATH exports/A.mp4 exports/B.mp4 --join 2.2 --reason "first trade-off" "second trade-off" --pick A --output alternatives.html` using the actual join time. If captions are requested, include `--captions exports/A.srt exports/B.srt --language he` with the appropriate language. Use an explicit none transition. Bake timing changes into the clips first. Compare on a phone with and without audio. Stop for the user's choice. The local review page and source names are private.
 
+Check the manager's current opening, cadence and sound choices. Test uncertain preferences with a short alternate cut using the same material. When a manager profile is authorized, use `@@CALL@@ resolve PATH CHANNEL --placement PLACEMENT --manager ID` for each relevant channel (visual, voice, idea or sound). Include --job and --collection where applicable. Read social-taste for conflicts or updates.
+
 Read the local install report at `@@REPORT@@` for available features. Keep client files local unless sharing is explicitly approved. The bundled example uses a sample font, never a default brand.

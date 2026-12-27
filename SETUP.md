@@ -23,7 +23,9 @@ Run the setup command from the directory containing this file. The commands belo
 | --- | --- | --- |
 | Codex or user-level Agent Skills | `sh setup.sh --agent codex` | `& .\setup.ps1 --agent codex` |
 | Claude Code | `sh setup.sh --agent claude` | `& .\setup.ps1 --agent claude` |
-| Both | `sh setup.sh --agent both` | `& .\setup.ps1 --agent both` |
+| [Antigravity (AGY)](https://antigravity.google/docs/skills/) | `sh setup.sh --agent agy` | `& .\setup.ps1 --agent agy` |
+| All three | `sh setup.sh --agent all` | `& .\setup.ps1 --agent all` |
+| Codex and Claude Code | `sh setup.sh --agent both` | `& .\setup.ps1 --agent both` |
 
 For another host that supports SKILL.md folders, use `--agent custom --skills-dir PATH` with the host's documented per-user location. For hosts without this convention, the installed files can be read manually. Automatic discovery depends on the host. A chat without access to the local computer cannot perform this setup. Respect OS security prompts, managed-device policies and model terms. When script execution is restricted and uv is already available, the equivalent direct command is `uv run --no-project --no-config --python 3.12 install.py --agent codex` with the chosen target substituted.
 
@@ -31,13 +33,19 @@ The default profile is full. Add `--plan` to check locations and collisions befo
 
 ## Update or recover an installation
 
-Read the local report before changing a managed installation. Resolve the latest stable tag once, as for a new install. Keep the original host selection and custom path. For a ready v1.0.0 install, append `--upgrade --plan` to the command above. If the check succeeds, run it with `--upgrade` and the requested profile. The same command resumes a stopped migration. Run the normal command to repeat the current release or add the full profile. Keep the original installer until verification finishes.
+Read the local report before changing a managed installation. Resolve the latest stable tag once, as for a new install. Keep the original host selection and custom path. For a ready v1.0.0 or v1.1.0 install, append `--upgrade --plan` to the command above. If the check succeeds, run it with `--upgrade` and the requested profile. The same command resumes a stopped migration. Run the normal command to repeat the current release or add the full profile. Keep the original installer until verification finishes.
 
-A changed program, skill or unrecognized edition needs review. Leave local edits in place and report their paths. Never delete an installation to force an upgrade. The migration checks each managed file and keeps a private recovery record in `~/.social-creator/upgrade-v1.json`. To reverse that migration, use this same installer with the original host arguments and `--rollback`. It restores the previous managed program, registrations and report. It leaves user projects and added downloads in place. Do not add another host during recovery. Additional registrations can prevent automatic rollback. Check health again. Other older editions have no automatic migration in this release.
+A changed program, skill or unrecognized edition needs review. Leave local edits in place and report their paths. Never delete an installation to force an upgrade. The migration checks each managed file and keeps a private recovery record in `~/.social-creator/upgrade-v1.2.json`. To reverse that migration, use this same installer with the original host arguments and `--rollback`. It restores the previous managed program, registrations and report. It leaves user projects and added downloads in place. Do not add another host during recovery. Additional registrations can prevent automatic rollback. Check health again. Other older editions have no automatic migration in this release.
+
+## Local taste profiles
+
+A manager can reuse decisions in all three tools on the same computer. Use the same manager ID and the same unique brand key in every project. With permission, social-taste writes profiles under `~/.local/share/social-creator/profiles`, separate from the installed program and project exports. An optional absolute `SOCIAL_CREATOR_PROFILES` overrides the directory. Back it up privately. Use separate operating system accounts for people who need access control. A manager ID is a selector, not a password.
+
+See the [learning workflow](app/skills/social-taste/references/learning.md). To confirm discovery in a fresh session, ask the agent to recall one agreed preference from a test project, then verify that a second manager has an empty profile. Skip this test on real client data.
 
 ## Check the result
 
-The runtime is in `~/.social-creator`. The seven skills live in `~/.agents/skills` for Codex and `~/.claude/skills` for Claude Code, or in the selected custom directory. Each skill contains its actual launcher path. If a session caches its skills, open a fresh conversation and check the skill menu. If no discovery interface is available, report that registration was verified only on disk.
+The runtime is in `~/.social-creator`. The seven skills live in `~/.agents/skills` for Codex, `~/.claude/skills` for Claude Code, `~/.gemini/config/skills` for AGY, or in the selected custom directory. Each skill contains its actual launcher path. If a session caches its skills, open a fresh conversation and check the skill menu. If no discovery interface is available, report that registration was verified only on disk.
 
 - On macOS and Linux, run `"$HOME/.social-creator/social-edit" health` and `"$HOME/.social-creator/social-edit" selftest`.
 - On Windows PowerShell, run `& "$HOME\.social-creator\social-edit.cmd" health` and `& "$HOME\.social-creator\social-edit.cmd" selftest`.
@@ -45,7 +53,7 @@ The runtime is in `~/.social-creator`. The seven skills live in `~/.agents/skill
 - Show the results at `~/.social-creator/example/card/01.png` and `~/.social-creator/example/sample.mp4`. The silent two-second clip contains an AAC test track. The smoke test renders, probes and imports both files, makes a contact sheet, records an example preference, selects a time range and checks the project.
 - A successful smoke test establishes core functionality. Model files are checked on download. Individual creative outputs and real accounts require separate checks. Some builds use FFmpeg deshake for basic stabilization. The extra vid.stab controls require a build with those filters.
 
-Report the editor test, skill discovery and the first job separately. Registration proves only that the files exist. If the host needs to reload, give the user a fresh-session test for that host. Use `$social-creator` in Codex, `/social-creator` in Claude Code or the host's skill menu. Do not claim discovery or completion of that job without evidence.
+Report the editor test, skill discovery and the first job separately. Registration proves only that the files exist. If the host needs to reload, give the user a fresh-session test for that host. Use `$social-creator` in Codex, `/social-creator` in Claude Code or AGY, or the host's skill menu. Do not claim discovery or completion of that job without evidence.
 
 > פתח פרויקט דוגמה חדש בשם ספלים. שמור רק לקאברים של קולקציית האביב את הכלל שצריך לראות את הידית. הראה לי מה שמרת והיכן. אל תכין עדיין עיצוב.
 

@@ -15,4 +15,6 @@ Use `@@SET@@`. Start a new project via `@@CALL@@ init PATH "brief" --brand NAME`
 
 Use `--beat NAME` on a select for a named timeline slot. A new pick replaces the previous pick for that slot. Preserve unused alternatives with `--alternate` and use `--reject` for unusable takes. Use `@@CALL@@ choices PATH` to see current decisions. When auditioning two permitted versions use distinct slots for each opening. Show the supporting frame, spoken words, exact original range and trade-off. Honor a request to wait before cutting.
 
+Check the confirmed choice of framing, people and movement before ranking shots. Give a source time and a reason for the recommended take. When a manager profile is authorized, use `@@CALL@@ resolve PATH CHANNEL --placement PLACEMENT --manager ID` for each relevant channel (visual, voice, idea or sound). Include --job and --collection where applicable. Read social-taste for conflicts or updates.
+
 Read the local install report at `@@REPORT@@` for available features. Keep client files local unless sharing is explicitly approved. The bundled example uses a sample font, never a default brand.
