@@ -19,6 +19,18 @@ for host in (".agents", ".claude"):
         assert f"name: {name}\n" in s and "@@" not in s and "social-edit" in s, name
         assert (d / "agents/openai.yaml").is_file()
 cli = root / ("social-edit.cmd" if os.name == "nt" else "social-edit")
+# Only exercise recovery on the disposable CI fixture.
+if (
+    os.environ.get("GITHUB_ACTIONS") == "true"
+    and home.parent == Path(os.environ["RUNNER_TEMP"]).resolve()
+    and home.name == "social check"
+):
+    card = root / "example/card/01.png"
+    card.rename(card.with_suffix(".backup"))
+    sample = root / "example/card.html"
+    sample.write_text("Retain local edits", encoding="utf-8")
+    subprocess.run([str(cli), "selftest"], check=True, timeout=240)
+    assert card.is_file() and sample.read_text(encoding="utf-8") == "Retain local edits"
 for command in ("health", "selftest"):
     result = json.loads(subprocess.check_output([str(cli), command], timeout=240))
     if command == "health":

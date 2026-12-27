@@ -1,6 +1,8 @@
 $ErrorActionPreference = 'Stop'
 $uvCommand = Get-Command uv.exe -ErrorAction SilentlyContinue
 $folder = $null
+$savedPreference = $env:UV_PYTHON_PREFERENCE
+$savedEncoding = $env:PYTHONUTF8
 try {
     if ($uvCommand) { $uvbin = $uvCommand.Source }
     else {
@@ -29,6 +31,8 @@ try {
     & $uvbin run --no-config --no-project --managed-python --python 3.12 (Join-Path $PSScriptRoot 'install.py') --uv $uvbin @args
     $result = $LASTEXITCODE
 } finally {
+    $env:UV_PYTHON_PREFERENCE = $savedPreference
+    $env:PYTHONUTF8 = $savedEncoding
     if ($folder) {
         foreach ($name in @('uv.zip','uv.exe')) {
             $item=Join-Path $folder $name

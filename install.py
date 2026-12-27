@@ -103,10 +103,11 @@ def write(f, text):
     f.parent.mkdir(exist_ok=True, parents=True)
     if f.is_symlink():
         raise RuntimeError("Refusing to replace link " + str(f))
-    tmp = f.with_name(f.name + ".new")
-    with tmp.open("x", encoding="utf-8", newline="\n") as h:
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", newline="\n", dir=f.parent, delete=False
+    ) as h:
         h.write(text)
-    tmp.replace(f)
+    Path(h.name).replace(f)
 
 
 def run(cmd, timeout=500, cwd=None):
@@ -215,7 +216,7 @@ def verified():
     }
     check(
         actual == {k for k in files if k.startswith("app/")},
-        "Incomplete package or extra code in app. Extract the original ZIP into a fresh folder.",
+        "Incomplete package or extra code in app. Fetch a clean copy of the tagged release.",
     )
     for file, h in files.items():
         f = SRC / file
@@ -230,6 +231,14 @@ def verified():
     return sha(SRC / "manifest.json")
 
 
+LAUNCHER = ROOT / ("social-edit.cmd" if WIN else "social-edit")
+LAUNCHER_TEXT = (
+    '@echo off\n"%~dp0runtime\\Scripts\\python.exe" -X utf8 "%~dp0app\\social.py" %*\nexit /b %errorlevel%\n'
+    if WIN
+    else '#!/bin/sh\nset -eu\nr=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$r/runtime/bin/python" -X utf8 "$r/app/social.py" "$@"\n'
+)
+
+
 def verify_target(release):
     if ROOT.is_symlink() or (
         ROOT.exists()
@@ -242,6 +251,13 @@ def verify_target(release):
             "Existing installation or unrelated files at "
             + str(ROOT)
             + ". No changes made. Keep the existing folder and report the conflict."
+        )
+    if LAUNCHER.is_symlink() or LAUNCHER.exists():
+        check(
+            not LAUNCHER.is_symlink()
+            and LAUNCHER.is_file()
+            and LAUNCHER.read_bytes() == LAUNCHER_TEXT.encode(),
+            "Existing launcher preserved at " + str(LAUNCHER),
         )
     for d in TARGETS:
         for name in SKILLS:
@@ -550,10 +566,6 @@ def main():
         say("Skill folder", d)
     if args.plan:
         return
-    if (ROOT / "report.json").exists() and read(ROOT / "report.json").get(
-        "profile"
-    ) == "full":
-        args.profile = "full"
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     if not (ROOT / "managed.txt").exists():
         write(ROOT / "managed.txt", release)
@@ -598,17 +610,11 @@ def main():
     )
     media()
     layouts()
-    if WIN:
-        write(
-            ROOT / "social-edit.cmd",
-            '@echo off\n"%~dp0runtime\\Scripts\\python.exe" -X utf8 "%~dp0app\\social.py" %*\nexit /b %errorlevel%\n',
-        )
-    else:
-        write(
-            ROOT / "social-edit",
-            '#!/bin/sh\nset -eu\nr=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$r/runtime/bin/python" -X utf8 "$r/app/social.py" "$@"\n',
-        )
-        (ROOT / "social-edit").chmod(0o755)
+    if not LAUNCHER.exists():
+        with LAUNCHER.open("x", encoding="utf-8", newline="\n") as out:
+            out.write(LAUNCHER_TEXT)
+        if not WIN:
+            LAUNCHER.chmod(0o755)
     say("Running a Hebrew card, audio, video and project test")
     proof = run([PY, APP / "social.py", "selftest"])
     report["test"] = json.loads(proof)

@@ -268,12 +268,18 @@ i:after{content:'';position:absolute;width:260px;height:260px;right:90px;bottom:
         )
         capture([*ME, "select", pr, src["id"], "0.2", "1.8", "Inspect middle of shot"])
         capture([*ME, "preflight", pr])
-        if not (ROOT / "example").exists():
-            example = ROOT / "example"
-            example.mkdir()
-            shutil.copytree(d / "card", example / "card")
-            for n in ("sample.mp4", "card.html"):
-                shutil.copyfile(d / n, example / n)
+        example = ROOT / "example"
+        for folder in (example, example / "card"):
+            if folder.is_symlink():
+                raise ValueError("Sample folder is a link: " + str(folder))
+            folder.mkdir(exist_ok=True)
+        for name in ("card/01.png", "sample.mp4", "card.html"):
+            dest = example / name
+            if dest.is_symlink() or (dest.exists() and not dest.is_file()):
+                raise ValueError("Unrelated example path preserved: " + str(dest))
+            if not dest.exists():
+                with (d / name).open("rb") as inp, dest.open("xb") as out:
+                    shutil.copyfileobj(inp, out)
     print(
         json.dumps(
             {

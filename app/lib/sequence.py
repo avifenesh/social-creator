@@ -4,7 +4,8 @@ import argparse
 import xml.etree.ElementTree as ET
 from fractions import Fraction
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 import bpy
 
@@ -44,7 +45,7 @@ def read_cuts(path):
             and asset.get("start", "0s") == "0s",
             "Expected local zero-based clips",
         )
-        file = Path(unquote(url.path))
+        file = Path(url2pathname(url.path))
         require(file.is_absolute() and file.is_file(), f"Missing source {file}")
         require(
             asset.get("hasAudio") == "1" and asset.get("hasVideo") == "1",

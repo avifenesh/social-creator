@@ -42,6 +42,9 @@ jobs:
         shell: pwsh
         run: |
           $location = Join-Path $env:RUNNER_TEMP 'social check'
+          $originalPreference = $env:UV_PYTHON_PREFERENCE
+          $originalEncoding = $env:PYTHONUTF8
           & .\setup.ps1 --agent both --profile $env:PROFILE --home $location
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($originalPreference -ne $env:UV_PYTHON_PREFERENCE -or $originalEncoding -ne $env:PYTHONUTF8) { throw "Setup changed the calling environment" }
           python tests/smoke.py $location $env:PROFILE
