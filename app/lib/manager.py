@@ -79,6 +79,8 @@ def database(manager, *, readonly):
             observation TEXT, reason TEXT, retired INTEGER, recorded TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS trials (
             brand TEXT, source TEXT, batch INTEGER, PRIMARY KEY (brand, source));
+        CREATE INDEX IF NOT EXISTS studied_source ON samples(source);
+        CREATE INDEX IF NOT EXISTS tested_source ON trials(source);
         CREATE TABLE IF NOT EXISTS checks (
             id INTEGER PRIMARY KEY, brand TEXT, version TEXT, predictions TEXT, result TEXT,
             recorded TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -115,6 +117,8 @@ def study(db, brand, args):
         check(
             str(r["inspected"]).lower() == "true", "Inspect the actual material first"
         )
+        if r.get("occasion") in (None, ""):
+            r["occasion"] = "work"
         check(
             r.get("occasion", "work") in ("work", "personal", "life-event"),
             "Unknown occasion",
@@ -132,9 +136,7 @@ def study(db, brand, args):
         for key in ("value", "placement"):
             r[key] = text(r[key])
         check(
-            not db.execute(
-                "SELECT 1 FROM trials WHERE brand=? AND source=?", (brand, source)
-            ).fetchone(),
+            not db.execute("SELECT 1 FROM trials WHERE source=?", (source,)).fetchone(),
             "Reserved for a blind check",
         )
         key = (brand, source, signal, channel, feature)
@@ -328,8 +330,8 @@ def test(db, brand, args):
             for table in ("samples", "trials"):
                 check(
                     not db.execute(
-                        f"SELECT 1 FROM {table} WHERE brand=? AND source=?",
-                        (brand, source),
+                        f"SELECT 1 FROM {table} WHERE source=?",
+                        (source,),
                     ).fetchone(),
                     "Use unseen examples with new IDs",
                 )

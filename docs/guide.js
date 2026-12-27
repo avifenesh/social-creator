@@ -187,6 +187,7 @@ function selectChapter(n) {
     else chapters[i].removeAttribute('aria-current');
   });
   picker.value = articles[n].id;
+  requestAnimationFrame(highlight);
   prev.disabled = n === 0;
   next.disabled = n === articles.length - 1;
   one('.paging span').textContent = n + 1 + ' מתוך ' + articles.length;
@@ -245,7 +246,7 @@ const links = all('a', nav);
 const sections = links.map((link) => one(link.hash));
 function highlight() {
   const current = sections.findLastIndex(
-    (section) => section.getBoundingClientRect().top < innerHeight * 0.32,
+    (section) => section.getClientRects().length && section.getBoundingClientRect().top < innerHeight * 0.32,
   );
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
   links.forEach((link, i) => {

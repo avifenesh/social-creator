@@ -88,6 +88,7 @@ async function test(browser, mobile) {
     await click('.nav-toggle');
   }
   await click('nav a[href="#setup"]');
+  await p.waitForSelector('.mast a[href="#setup"][aria-current="location"]', { timeout: 1800, state: 'attached' });
   await copy('.sheet .copy');
   await click('[href="#test"]');
   assert.ok(await p.locator('#test[open]').count());

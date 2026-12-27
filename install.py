@@ -846,14 +846,22 @@ def update(release):
                     "Preserve unrelated skills in " + str(d),
                 )
         previous["locations"] = [str(d) for d in remembered]
+        history["added"] = [str(d) for d in TARGETS if d not in remembered]
+    added = [Path(d) for d in history["added"]]
     check(
-        all(not d.is_symlink() for d in remembered), "Preserve linked skill directories"
+        all(d in allowed and d not in remembered for d in added),
+        "Unexpected added host",
+    )
+    check(
+        all(not d.is_symlink() for d in remembered + added),
+        "Preserve linked skill directories",
     )
     TARGETS[:] = list(dict.fromkeys(remembered))
     if args.rollback:
         installed = read(ROOT / "report.json")
         check(
-            set(installed.get("locations", [])) <= set(previous["locations"]),
+            set(installed.get("locations", []))
+            <= set(previous["locations"] + history["added"]),
             "Additional registered hosts found. Keep them intact and review their registrations before reverting.",
         )
     check(not APP.is_symlink(), "Refusing a linked app")
@@ -893,6 +901,7 @@ def update(release):
                     else (ROOT / name).read_bytes()
                 )
         originals = dict(registrations(folder, prior_edition))
+        TARGETS.extend(added)
         for path, desired in registrations(SRC, release):
             base = next(d for d in TARGETS if path.is_relative_to(d))
             verify_plain(path, base)
@@ -930,8 +939,25 @@ def update(release):
         history["complete"] = False
         write(journal, json.dumps(history, ensure_ascii=False))
         apply(0)
+        # Only prune empty directories created for previously absent skills.
+        for host in added:
+            folders = set()
+            for path in staged:
+                if path.is_relative_to(host):
+                    parent = path.parent
+                    while parent != host:
+                        folders.add(parent)
+                        parent = parent.parent
+            for directory in sorted(folders, key=lambda d: -len(d.parts)):
+                if (
+                    directory.is_dir()
+                    and not directory.is_symlink()
+                    and not any(directory.iterdir())
+                ):
+                    directory.rmdir()
         write(ROOT / "report.json", json.dumps(previous, ensure_ascii=False, indent=2))
         report.clear()
+        journal.unlink()
 
     if args.rollback:
         restore()
@@ -943,6 +969,7 @@ def update(release):
         report.update(previous)
         report.update(
             edition=release,
+            locations=[str(d) for d in TARGETS],
             version=VERSION,
             manifest=sha(SRC / "manifest.json"),
             python=run([PY, "--version"]).strip(),

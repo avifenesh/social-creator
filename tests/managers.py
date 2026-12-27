@@ -63,6 +63,12 @@ with tempfile.TemporaryDirectory() as folder:
     run("study", batch([sample, dict(sample, id="9", inspected=False)]), bad=True)
     assert not run("profile")["patterns"]
     initial = run("study", batch(rows + [sample]))
+    csv_path = root / "rows.csv"
+    csv_path.write_text(
+        "id,signal,channel,placement,feature,value,date,inspected,note,occasion\n1,published,visual,feed,lighting,window,2026-03-05,true,PRIVATE,\n",
+        encoding="utf-8",
+    )
+    assert run("study", csv_path)["added"] == 0
     assert initial["added"] == 8 and run("study", batch(rows))["added"] == 0
     assert run("profile")["patterns"][0]["repeated"]
     run("study", batch([dict(sample, value="flash")]), bad=True)
@@ -133,7 +139,14 @@ with tempfile.TemporaryDirectory() as folder:
     predictions = [
         {"id": "unknown", "channel": c, "choice": "A"} for c in ["visual", "voice"]
     ]
+    run(
+        "predict",
+        batch([{"id": "2", "channel": "visual", "choice": "B"}]),
+        project="b",
+        bad=True,
+    )
     run("predict", batch(predictions))
+    run("study", batch([dict(sample, id="unknown")]), project="b", bad=True)
     assert run("profile")["checks"][0]["waiting_for"] == {
         "unknown": ["visual", "voice"]
     }
