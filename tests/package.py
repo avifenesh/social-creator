@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TOP = (
     "install.py",
+    "v1-manifest.json",
     "setup.sh",
     "setup.ps1",
     "SETUP.md",

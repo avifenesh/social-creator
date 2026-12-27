@@ -1,6 +1,6 @@
 ---
 name: social-tools
-description: Run local media analysis, rendering, image, sound and video tools or check the local social editing setup.
+description: Run local media analysis, rendering, image, sound and video tools or check the local social editing setup. בדיקת כלי עריכה.
 ---
 
 # Social production tools
@@ -34,5 +34,7 @@ Use the host's image generation and masked editing tools for new photos or targe
 Respect the owner’s GPU and download policies. Local generation uses CPU by default. For a compatible accelerator set SOCIAL_DEVICE to mps or cuda only after checking access and capacity. Check health and the install report for optional components. The bundled FFmpeg uses the deshake filter when vid.stab is absent. Use ff stabilize INPUT -o NEW.mp4 for that fallback. Start with a short shot for segmentation. The tracker uses source pixels and keeps the requested frames in memory. Verify masks around cuts, occlusions and moving edges. Use the timestamped frame data to place overlays, crops or blurs. A tracking file alone does not redact a video.
 
 For project actions see `@@CALL@@ --help` and the neighboring social-creator, social-taste, social-selects, social-design, social-reel and social-review skills. The original brand, sound and image tools remain specific to each host and account.
+
+The bilingual catalogue is descriptive. Try `@@CALL@@ tools תמלול` or tools transcribe. Confirm the installed profile and last sample before promising an operation. Supplied cues work independently of ASR. If a model is unavailable, offer supplied captions. Do not describe an import or model download as a successful transcription. Before delivery use social-review.
 
 Read the local install report at `@@REPORT@@` for available features. Keep client files local unless sharing is explicitly approved. The bundled example uses a sample font, never a default brand.

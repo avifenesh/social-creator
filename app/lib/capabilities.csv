@@ -8,7 +8,7 @@
 "project","proxy","Recommended","Make lightweight previews and relink the full-resolution source for delivery.","proxy + source map","Preview and master show the same frame at each cut."
 "inspect","probe","Core","Read size, rotation, timing, frame rate, sound tracks and HDR metadata.","probe","Phone footage displays upright with the correct color treatment."
 "inspect","watch","Core","Sample frames and play selected ranges with sound. Describe the action and mark usable moments.","look + video and audio review","Each selected moment has a timestamp and a reason to keep it."
-"inspect","transcribe","Core","Produce editable words with start and end times, language and uncertain passages.","MLX Whisper or faster-whisper","Names, numbers and mixed-language terms match the recording."
+"inspect","transcribe","Core","Produce editable words with start and end times, language and uncertain passages.","CPU faster-whisper (full profile)","Names, numbers and mixed-language terms match the recording."
 "inspect","detect","Recommended","Locate shot changes, quiet gaps, beats and repeated takes.","scenes, silence + transcript comparison","An editor can override every suggested cut."
 "inspect","read_text","Recommended","Extract visible words, timecodes, product names and numbers from frames.","Tesseract with heb and eng + visual review","A sign or screenshot can be checked against the source."
 "inspect","speakers","Specialist","Label who speaks when, with overlaps marked for review.","pyannote.audio","Speaker changes line up with the interview."

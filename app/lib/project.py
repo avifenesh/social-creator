@@ -4,6 +4,7 @@ import argparse
 import csv
 import datetime
 import difflib
+import sys
 import hashlib
 import json
 import os
@@ -13,7 +14,6 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-import sys
 
 CLI = [sys.executable, ROOT / "social.py"]
 
@@ -24,11 +24,11 @@ def digest(p):
 
 
 def data(p):
-    return json.loads(p.read_text())
+    return json.loads(p.read_text(encoding="utf-8-sig"))
 
 
 def save(p, o):
-    with p.open("x") as fh:
+    with p.open("x", encoding="utf-8") as fh:
         json.dump(o, fh, ensure_ascii=False, indent=2)
         fh.write("\n")
 
@@ -61,6 +61,8 @@ def version(p, obj):
 
 
 def main():
+    import workflow
+
     p = argparse.ArgumentParser(
         prog="social-edit",
         description="Local production. Originals stay read-only. Additional commands: asr, diarize, cutout, track, follow, mask, restore, retouch, illustrate, enhance, separate, cards, capture, motion, generate, node, python, blender, sequence, hf, health, doctor, mcp, ff TOOL --help",
@@ -90,6 +92,12 @@ def main():
                 "--use", choices=["review", "cleared", "restricted"], default="review"
             )
             q.add_argument("--evidence", required=True)
+            q.add_argument("--for-destination", action="append", default=[])
+            q.add_argument(
+                "--document",
+                action="store_true",
+                help="Record an editable sidecar, reference, font or brand file",
+            )
         if k == "taste":
             q.add_argument(
                 "decision", choices=["candidate", "confirmed", "rejected", "exception"]
@@ -99,12 +107,15 @@ def main():
             q.add_argument("observation")
             q.add_argument("--reason", default="")
             q.add_argument("--supersedes", type=int)
+            workflow.scope(q)
         if k == "select":
             q.add_argument("asset")
             q.add_argument("start", type=float, nargs="?")
             q.add_argument("end", type=float, nargs="?")
             q.add_argument("why")
             q.add_argument("--reject", action="store_true")
+            q.add_argument("--beat", default="")
+            q.add_argument("--alternate", action="store_true")
         if k == "index":
             q.add_argument("asset")
             q.add_argument("words", type=Path)
@@ -116,8 +127,10 @@ def main():
             q.add_argument("old", type=Path)
         if k == "package":
             q.add_argument("folder", type=Path)
+    workflow.commands(s)
     a = p.parse_args()
     if a.action == "tools":
+        a.filter = workflow.capabilities(ROOT, a.filter)
         rows = list(csv.DictReader((ROOT / "lib/capabilities.csv").open()))
         for row in rows:
             key = row["Family"] + "." + row["Action"]
@@ -129,6 +142,8 @@ def main():
                     "·",
                     row["Acceptance check"],
                 )
+        if a.filter:
+            return
         print(
             "FFmpeg tools:",
             " ".join(sorted(f.stem for f in Path(os.environ["F"]).glob("[a-z]*.py"))),
@@ -157,6 +172,8 @@ def main():
             save(root / (f + ".json"), [])
         print(root)
         return
+    if hasattr(a, "handler"):
+        return a.handler(root, a)
     sources = data(root / "sources.json")
 
     def by_id(k):
@@ -174,7 +191,7 @@ def main():
     def snapshot(reason):
         version(
             root,
-            dict(note=reason, files={f.name: data(f) for f in root.glob("*.json")}),
+            dict(note=reason, files=workflow.revision(root)),
         )
 
     if a.action == "ingest":
@@ -195,7 +212,29 @@ def main():
                 ".avif",
             )
             meta = {}
-            if im:
+            if a.document:
+                if path.suffix.lower() not in {
+                    ".ass",
+                    ".srt",
+                    ".vtt",
+                    ".txt",
+                    ".md",
+                    ".json",
+                    ".csv",
+                    ".html",
+                    ".css",
+                    ".pdf",
+                    ".ttf",
+                    ".otf",
+                    ".woff",
+                    ".woff2",
+                    ".svg",
+                    ".cube",
+                    ".xml",
+                }:
+                    p.error("Use regular ingest for media, including video or audio")
+                meta["document"] = True
+            elif im:
                 from PIL import Image, ImageOps
 
                 with Image.open(path) as x:
@@ -219,6 +258,7 @@ def main():
                 sha256=h,
                 use=a.use,
                 evidence=a.evidence,
+                destinations=a.for_destination,
                 contact=str(sheet.relative_to(root)) if sheet.exists() else None,
                 **meta,
             )
@@ -227,10 +267,25 @@ def main():
             emit(row)
     if a.action == "taste":
         rows = data(root / "taste.json")
-        if a.supersedes and a.supersedes not in [x["id"] for x in rows]:
-            p.error("Unknown rule")
+        context = workflow.context(root, a)
+        if a.supersedes is not None:
+            old = next((x for x in rows if x["id"] == a.supersedes), None)
+            if (
+                not old
+                or old["scope"] != a.scope
+                or any(old.get(k, "") != v for k, v in context.items() if k != "brand")
+                or any(x.get("supersedes") == a.supersedes for x in rows)
+            ):
+                p.error(
+                    "Supersession requires a current rule with the same scope, collection, placement, element and job"
+                )
+            if a.decision not in ("confirmed", "rejected"):
+                p.error("Only a confirmed replacement or rejection may retire a rule")
+        if a.decision == "exception" and not a.job:
+            p.error("Give one-off exceptions a --job")
         row = dict(
-            id=len(rows) + 1,
+            **context,
+            id=max([r["id"] for r in rows], default=0) + 1,
             status=a.decision,
             scope=a.scope,
             evidence=a.source,
@@ -243,7 +298,7 @@ def main():
         emit(row)
     if a.action == "select":
         r = by_id(a.asset)
-        if "size" in r:
+        if "size" in r or r.get("document"):
             if a.start is not None or a.end is not None:
                 p.error("Use ID and reason only for a still")
             span = dict(kind="still")
@@ -256,7 +311,24 @@ def main():
                 p.error("Span outside source")
             span = dict(start=a.start, end=a.end)
         sel = data(root / "selects.json")
-        sel.append(dict(asset=a.asset, keep=not a.reject, why=a.why, **span))
+        if a.reject and a.alternate:
+            p.error("Choose reject or alternate")
+        row = dict(
+            id=len(sel) + 1,
+            asset=a.asset,
+            keep=not a.reject and not a.alternate,
+            alternate=a.alternate,
+            beat=a.beat,
+            why=a.why,
+            **span,
+        )
+        row["replaces"] = [
+            i
+            for i, x in workflow.current(sel)
+            if workflow.same_span(x, row)
+            or (row["keep"] and x["keep"] and a.beat and x.get("beat") == a.beat)
+        ]
+        sel.append(row)
         replace("selects", sel)
         emit(sel[-1])
     if a.action in ("index", "search"):
@@ -264,10 +336,17 @@ def main():
             conn.execute(
                 "CREATE VIRTUAL TABLE IF NOT EXISTS phrases USING fts5(asset UNINDEXED, start UNINDEXED, end UNINDEXED, words)"
             )
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS tokens(asset TEXT PRIMARY KEY, body TEXT)"
+            )
             if a.action == "index":
                 by_id(a.asset)
                 conn.execute("DELETE FROM phrases WHERE asset=?", (a.asset,))
                 words = data(a.words)
+                conn.execute(
+                    "INSERT OR REPLACE INTO tokens VALUES (?,?)",
+                    (a.asset, json.dumps(words)),
+                )
                 for j in range(0, len(words), 12):
                     chunk = words[j : j + 24]
                     conn.execute(
@@ -281,75 +360,28 @@ def main():
                     )
                 print(len(words))
             else:
-                query = '"' + a.phrase.replace('"', '""') + '"'
-                emit(
-                    conn.execute(
-                        "SELECT asset,start,end,words FROM phrases WHERE phrases MATCH ? ORDER BY rank",
-                        (query,),
-                    ).fetchall()
-                )
+                emit(workflow.hits(conn, a.phrase))
     if a.action == "snapshot":
         snapshot(a.reason)
     if a.action == "diff":
         old = data(a.old)["files"]
-        now = {f.name: data(f) for f in root.glob("*.json")}
+        now = workflow.revision(root)
         fmt = lambda x: json.dumps(
             x, indent=2, sort_keys=True, ensure_ascii=False
         ).splitlines()
         print("\n".join(difflib.unified_diff(fmt(old), fmt(now), lineterm="")))
     if a.action in ("preflight", "package"):
-        kept = {s["asset"] for s in data(root / "selects.json") if s["keep"]}
-        flagged = []
-        for x in sources:
-            f = Path(x["path"])
-            if not f.is_file() or digest(f) != x["sha256"]:
-                flagged.append([x["id"], "missing or changed original"])
-            if x["use"] != "cleared" and (
-                not x.get("video") or x["id"] in kept or not kept
-            ):
-                flagged.append([x["id"], "confirm use"])
-        report = dict(
-            status="review required" if flagged else "ready for editorial review",
-            source_checks=flagged,
-            authorization="draft only",
-        )
-        if a.action == "package":
-            folder = a.folder.resolve(strict=True)
-            files = [
-                f
-                for f in sorted(folder.rglob("*"))
-                if f.is_file()
-                and not f.is_symlink()
-                and not f.name.startswith(".")
-                and f.suffix.lower()
-                in {
-                    ".mp4",
-                    ".srt",
-                    ".vtt",
-                    ".png",
-                    ".jpg",
-                    ".jpeg",
-                    ".txt",
-                    ".pdf",
-                    ".webp",
-                    ".mov",
-                }
-            ]
-            if not files:
-                p.error("No delivery files found")
-            report["files"] = [
-                dict(
-                    file=str(f.relative_to(folder)),
-                    bytes=f.stat().st_size,
-                    sha256=digest(f),
-                )
-                for f in files
-            ]
-            save(folder / "manifest.json", report)
-        emit(report)
-        if flagged:
-            raise SystemExit(1)
+        workflow.preflight(root, a)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        OSError,
+        subprocess.SubprocessError,
+    ) as exc:
+        raise SystemExit(f"Cannot complete {sys.argv[1]}: {exc}")

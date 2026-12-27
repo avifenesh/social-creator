@@ -37,6 +37,7 @@ jobs:
           set -eu
           sh setup.sh --agent both --profile "$PROFILE" --home "$RUNNER_TEMP/social check"
           python3 tests/smoke.py "$RUNNER_TEMP/social check" "$PROFILE"
+          python3 tests/jobs.py "$RUNNER_TEMP/social check"
       - name: Set up on Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -48,3 +49,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($originalPreference -ne $env:UV_PYTHON_PREFERENCE -or $originalEncoding -ne $env:PYTHONUTF8) { throw "Setup changed the calling environment" }
           python tests/smoke.py $location $env:PROFILE
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/jobs.py $location

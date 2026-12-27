@@ -1,6 +1,7 @@
 """Per-user installer. Use setup.sh or setup.ps1 from the unpacked folder."""
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -15,6 +16,8 @@ import zipfile
 from pathlib import Path
 from time import monotonic
 
+VERSION = "v1.1.0"
+LEGACY = "9d8d3154650e67e074a7da532d372aa9ccb4146ca5e63dd68872f57508eaef90"
 SRC = Path(__file__).resolve().parent
 WIN = os.name == "nt"
 SUFFIX = ".exe" if WIN else ""
@@ -38,6 +41,17 @@ parser.add_argument(
 )
 parser.add_argument("--skills-dir", type=Path, help="For a custom skills host")
 parser.add_argument("--plan", action="store_true")
+change = parser.add_mutually_exclusive_group()
+change.add_argument(
+    "--upgrade",
+    action="store_true",
+    help="Upgrade a managed v1.0.0 installation or resume an interrupted upgrade",
+)
+change.add_argument(
+    "--rollback",
+    action="store_true",
+    help="Restore the prior managed program and skill files",
+)
 args = parser.parse_args()
 HOME = args.home.absolute()
 ROOT = HOME / ".social-creator"
@@ -228,7 +242,9 @@ def verified():
             "Package changed: " + file,
         )
     check(len(SKILLS) == 7, "Incomplete skill set")
-    return sha(SRC / "manifest.json")
+    check(sha(SRC / "v1-manifest.json") == LEGACY, "Unexpected compatibility manifest")
+    payload = {k: v for k, v in files.items() if k.startswith("app/")}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
 LAUNCHER = ROOT / ("social-edit.cmd" if WIN else "social-edit")
@@ -272,16 +288,17 @@ def verify_target(release):
                     + ". Install with --agent custom --skills-dir NEW_FOLDER or use the existing installation.",
                 )
                 for rel, expected in skill_content(name).items():
+                    verify_plain(f / rel, d)
                     check(
                         (f / rel).is_file() and (f / rel).read_bytes() == expected,
                         "Edited skill preserved: " + str(f / rel),
                     )
 
 
-def skill_content(name):
+def skill_content(name, source=SRC):
     import shlex
 
-    base = SRC / "app/skills" / name
+    base = source / "app/skills" / name
     if WIN:
         var = "$S='" + str(ROOT / "social-edit.cmd").replace("'", "''") + "'"
         call = "& $S"
@@ -391,7 +408,7 @@ def layouts():
                 APP / "node_modules/playwright/cli.js",
                 "install",
                 "chromium",
-                "--only-shell",
+                "--no-shell" if OS == "mac" else "--only-shell",
             ],
             cwd=APP,
         )
@@ -558,8 +575,7 @@ def ocr():
     )
 
 
-def main():
-    release = verified()
+def install(release):
     verify_target(release)
     say(HOST, args.profile, "→", ROOT)
     for d in TARGETS:
@@ -581,6 +597,7 @@ def main():
         else:
             for f, h in read(SRC / "manifest.json").items():
                 if f.startswith("app/"):
+                    verify_plain(ROOT / f, ROOT)
                     check(
                         sha(ROOT / f) == h,
                         "Edited program preserved at " + str(ROOT / f),
@@ -588,6 +605,9 @@ def main():
     report.update(
         {
             "edition": release,
+            "version": VERSION,
+            "manifest": sha(SRC / "manifest.json"),
+            "python": run([PY, "--version"]).strip() if PY.is_file() else None,
             "host": HOST,
             "profile": args.profile,
             "components": {},
@@ -608,6 +628,7 @@ def main():
         "certifi",
         "pyyaml",
     )
+    report["python"] = run([PY, "--version"]).strip()
     media()
     layouts()
     if not LAUNCHER.exists():
@@ -682,8 +703,259 @@ def main():
         "Report",
         ROOT / "report.json",
     )
+    for d in TARGETS:
+        prefix = (
+            "/social-creator"
+            if d == HOME / ".claude/skills"
+            else "$social-creator"
+            if d == HOME / ".agents/skills"
+            else "social-creator"
+        )
+        say(
+            "First job in a fresh session",
+            prefix,
+            "Compare two openings and stop for my selection.",
+        )
+    say(
+        "Registered on disk. Verify skill discovery and a real first job inside your agent."
+    )
     if failures:
         raise SystemExit(2)
+
+
+# v1 and v1.1 share the same runtime layout, dependency set and launcher. Keep
+# model caches and every user project in place. Stage only owned program files.
+def payload(folder):
+    return {
+        name: value
+        for name, value in read(SRC / folder).items()
+        if name.startswith("app/")
+    }
+
+
+def registrations(base, edition):
+    for folder in TARGETS:
+        for name in SKILLS:
+            path = folder / name
+            for rel, content in skill_content(name, base).items():
+                yield path / rel, content
+            yield path / ".social-creator", edition.encode()
+
+
+def verify_plain(path, base):
+    while path != base:
+        check(
+            path.is_relative_to(base) and not path.is_symlink(),
+            "Preserving link or foreign path: " + str(path),
+        )
+        path = path.parent
+
+
+def content(path):
+    return path.read_bytes() if path.exists() else None
+
+
+def update(release):
+    old = payload("v1-manifest.json")
+    new = payload("manifest.json")
+    check(
+        old.keys() <= new.keys()
+        and old["app/package-lock.json"] == new["app/package-lock.json"],
+        "Incompatible runtime",
+    )
+    journal = ROOT / "upgrade-v1.json"
+    check(
+        not journal.is_symlink() and not (ROOT / "managed.txt").is_symlink(),
+        "Preserve linked installation",
+    )
+    check(
+        not LAUNCHER.is_symlink() and content(LAUNCHER) == LAUNCHER_TEXT.encode(),
+        "Preserving local launcher",
+    )
+    check(not (ROOT / "report.json").is_symlink(), "Linked install report")
+    if journal.is_file():
+        history = read(journal)
+        check(
+            history["destination"] == release,
+            "Use the original upgrade installer for recovery",
+        )
+    else:
+        check(not args.rollback, "No previous version recorded")
+        check(
+            (ROOT / "managed.txt").read_text().strip() == LEGACY,
+            "Unsupported edition. Existing files preserved.",
+        )
+        previous = read(ROOT / "report.json")
+        check(
+            previous.get("edition") == LEGACY and previous.get("status") == "ready",
+            "Finish or repair the original installation before upgrading",
+        )
+        history = dict(destination=release, report=previous, originals={})
+    check(
+        content(ROOT / "managed.txt") in (LEGACY.encode(), release.encode()),
+        "Unrecognized installation marker",
+    )
+    check(history["report"]["edition"] == LEGACY, "Invalid recovery journal")
+    previous = history["report"]
+    remembered = [Path(d) for d in previous["locations"]]
+    allowed = [HOME / ".agents/skills", HOME / ".claude/skills", *TARGETS]
+    check(
+        remembered and all(d in allowed for d in remembered),
+        "Specify the original --agent custom --skills-dir path",
+    )
+    check(
+        all(not d.is_symlink() for d in remembered), "Preserve linked skill directories"
+    )
+    TARGETS[:] = list(dict.fromkeys(remembered))
+    if args.rollback:
+        installed = read(ROOT / "report.json")
+        check(
+            set(installed.get("locations", [])) == set(previous["locations"]),
+            "Additional registered hosts found. Keep them intact and review their registrations before reverting.",
+        )
+    check(not APP.is_symlink(), "Refusing a linked app")
+    # A reload can resume only if each file is either the expected old or new
+    # version. A user-edited file stops the transaction before further writes.
+    staged = {}
+    fresh = not journal.exists()
+    for name, h in new.items():
+        dst = ROOT / name
+        verify_plain(dst, ROOT)
+        prior = old.get(name)
+        buf = content(dst)
+        cur = hashlib.sha256(buf).hexdigest() if buf is not None else None
+        check(
+            cur == prior or (not fresh and cur == h),
+            "Edited program preserved at " + str(dst),
+        )
+        if prior == h:
+            continue
+        if fresh and prior:
+            history["originals"][name] = base64.b64encode(buf).decode()
+        original = base64.b64decode(history["originals"][name]) if prior else None
+        check(
+            original is None or hashlib.sha256(original).hexdigest() == prior,
+            "Damaged backup",
+        )
+        staged[dst] = (original, (SRC / name).read_bytes())
+    with tempfile.TemporaryDirectory() as folder:
+        folder = Path(folder)
+        for name in old:
+            if name.startswith("app/skills/"):
+                target = folder / name
+                target.parent.mkdir(exist_ok=True, parents=True)
+                target.write_bytes(
+                    staged[ROOT / name][0]
+                    if ROOT / name in staged
+                    else (ROOT / name).read_bytes()
+                )
+        originals = dict(registrations(folder, LEGACY))
+        for path, desired in registrations(SRC, release):
+            base = next(d for d in TARGETS if path.is_relative_to(d))
+            verify_plain(path, base)
+            prior = originals.get(path)
+            check(
+                content(path) == prior or (not fresh and content(path) == desired),
+                "Edited skill preserved at " + str(path),
+            )
+            if prior != desired:
+                staged[path] = (prior, desired)
+    staged[ROOT / "managed.txt"] = (LEGACY.encode(), release.encode())
+    say(
+        "Restore v1.0.0" if args.rollback else "Upgrade to " + VERSION,
+        "after checking",
+        len(staged),
+        "managed files",
+    )
+    if args.plan:
+        return
+    if fresh:
+        write(journal, json.dumps(history, ensure_ascii=False))
+
+    def apply(index):
+        for path, pair in staged.items():
+            actual = content(path)
+            check(actual in pair, "Changed during installation: " + str(path))
+            if actual == pair[index]:
+                continue
+            if pair[index] is None:
+                path.unlink()
+            else:
+                write(path, pair[index].decode("utf-8"))
+
+    def restore():
+        history["complete"] = False
+        write(journal, json.dumps(history, ensure_ascii=False))
+        apply(0)
+        write(ROOT / "report.json", json.dumps(previous, ensure_ascii=False, indent=2))
+        report.clear()
+
+    if args.rollback:
+        restore()
+        say("Previous program, skills and report restored. Project files untouched.")
+        return
+    try:
+        apply(1)
+        verify_target(release)
+        report.update(previous)
+        report.update(
+            edition=release,
+            version=VERSION,
+            manifest=sha(SRC / "manifest.json"),
+            python=run([PY, "--version"]).strip(),
+        )
+        record()
+        report["test"] = json.loads(run([PY, APP / "social.py", "selftest"]))
+        checks = json.loads(run([PY, APP / "social.py", "health"]))
+        check(checks["ok"], "Health check failed")
+        report["health"] = checks["checks"]
+        record()
+        history["complete"] = True
+        write(journal, json.dumps(history, ensure_ascii=False))
+        say("Verified", VERSION, report["profile"], ROOT / "report.json")
+    except BaseException:
+        restore()
+        raise
+
+
+def main():
+    release = verified()
+    marker = ROOT / "managed.txt"
+    check(
+        not ROOT.is_symlink() and not marker.is_symlink(),
+        "Preserve linked tool directory",
+    )
+    current = marker.read_text().strip() if marker.is_file() else None
+    journal = ROOT / "upgrade-v1.json"
+    check(not journal.is_symlink(), "Preserve linked recovery data")
+    interrupted = journal.is_file() and not read(journal).get("complete")
+    if args.rollback or (args.upgrade and (current == LEGACY or interrupted)):
+        wanted = TARGETS.copy()
+        update(release)
+        if args.rollback or args.plan:
+            return
+        for target in wanted:
+            if target not in TARGETS:
+                TARGETS.append(target)
+        if report["profile"] == "full":
+            args.profile = "full"
+        if report["profile"] == args.profile and set(map(str, TARGETS)) == set(
+            report["locations"]
+        ):
+            return
+    elif current == LEGACY or interrupted:
+        raise RuntimeError(
+            "Managed v1.0.0 detected. Re-run with --upgrade to preserve this installation and enable rollback."
+        )
+    existing = ROOT / "report.json"
+    if current == release and existing.is_file():
+        prior = read(existing)
+        if prior.get("profile") == "full":
+            args.profile = "full"
+        for dst in [HOME / ".agents/skills", HOME / ".claude/skills"]:
+            if str(dst) in prior.get("locations", []) and dst not in TARGETS:
+                TARGETS.append(dst)
+    install(release)
 
 
 report = {}

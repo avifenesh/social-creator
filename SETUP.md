@@ -9,7 +9,7 @@ For a new installation, open the [latest stable release](https://github.com/avif
 - With Git, replace `TAG` with the exact release tag in `git clone --depth 1 --branch TAG https://github.com/avifenesh/social-creator.git`. Enter the new folder and check that `git tag --points-at HEAD` includes that tag.
 - Without Git, use the release’s **Source code (zip)** link. Verify that the GitHub archive URL names the chosen tag, then extract into a fresh directory. Enter the folder containing `install.py` and this document.
 
-If you have already fetched the verified release, use its own setup instructions. Review the scripts and manifest, then run the installer. Report the resolved tag on success. An existing installation from another release requires its own migration. Preserve the installation and user files if the installer reports a conflict.
+If you have already fetched the verified release, use its own setup instructions. Review the scripts and manifest, then run the installer. Report the resolved tag on success. For an existing installation, follow the upgrade procedure below. Preserve the installation and user files if the installer reports a conflict.
 
 There is no login requirement for the public source. Check the available disk space and review the scripts before executing them. Use the current agent’s row below. Keep this repository separate from client projects. A normal install does not require administrator access. Leave OS prompts and decisions on additional access to the user.
 
@@ -27,7 +27,13 @@ Run the setup command from the directory containing this file. The commands belo
 
 For another host that supports SKILL.md folders, use `--agent custom --skills-dir PATH` with the host's documented per-user location. For hosts without this convention, the installed files can be read manually. Automatic discovery depends on the host. A chat without access to the local computer cannot perform this setup. Respect OS security prompts, managed-device policies and model terms. When script execution is restricted and uv is already available, the equivalent direct command is `uv run --no-project --no-config --python 3.12 install.py --agent codex` with the chosen target substituted.
 
-The default profile is full. Add `--plan` to check locations and collisions before installation. This can initialize the Python runtime. Use `--profile core` for a smaller install only if requested. It includes all seven skills, project tracking, the FFmpeg scripts, local layouts, captions from supplied text, motion and sample renders. Run the full command again for the advanced tools. It reuses verified files. A second run of this release reuses verified downloads and stops before replacing edited or unrelated skills. A different release needs its own migration. Keep project folders outside the tool directory.
+The default profile is full. Add `--plan` to check locations and collisions before installation. This can initialize the Python runtime. Use `--profile core` for a smaller install only if requested. It includes all seven skills, project tracking, the FFmpeg scripts, local layouts, captions from supplied text, motion and sample renders. Run the full command again for the advanced tools. It reuses verified files. A second run of this release reuses verified downloads and stops before replacing edited or unrelated skills. Keep project folders outside the tool directory.
+
+## Update or recover an installation
+
+Read the local report before changing a managed installation. Resolve the latest stable tag once, as for a new install. Keep the original host selection and custom path. For a ready v1.0.0 install, append `--upgrade --plan` to the command above. If the check succeeds, run it with `--upgrade` and the requested profile. The same command resumes a stopped migration. Run the normal command to repeat the current release or add the full profile. Keep the original installer until verification finishes.
+
+A changed program, skill or unrecognized edition needs review. Leave local edits in place and report their paths. Never delete an installation to force an upgrade. The migration checks each managed file and keeps a private recovery record in `~/.social-creator/upgrade-v1.json`. To reverse that migration, use this same installer with the original host arguments and `--rollback`. It restores the previous managed program, registrations and report. It leaves user projects and added downloads in place. Do not add another host during recovery. Additional registrations can prevent automatic rollback. Check health again. Other older editions have no automatic migration in this release.
 
 ## Check the result
 
@@ -39,7 +45,11 @@ The runtime is in `~/.social-creator`. The seven skills live in `~/.agents/skill
 - Show the results at `~/.social-creator/example/card/01.png` and `~/.social-creator/example/sample.mp4`. The silent two-second clip contains an AAC test track. The smoke test renders, probes and imports both files, makes a contact sheet, records an example preference, selects a time range and checks the project.
 - A successful smoke test establishes core functionality. Model files are checked on download. Individual creative outputs and real accounts require separate checks. Some builds use FFmpeg deshake for basic stabilization. The extra vid.stab controls require a build with those filters.
 
-Start a job with `$social-creator` or the host's skill menu. The additional skills are social-taste, social-selects, social-design, social-reel, social-review and social-tools. Use reference examples with permission. The sample preference is temporary and never becomes a brand rule.
+Report the editor test, skill discovery and the first job separately. Registration proves only that the files exist. If the host needs to reload, give the user a fresh-session test for that host. Use `$social-creator` in Codex, `/social-creator` in Claude Code or the host's skill menu. Do not claim discovery or completion of that job without evidence.
+
+> פתח פרויקט דוגמה חדש בשם ספלים. שמור רק לקאברים של קולקציית האביב את הכלל שצריך לראות את הידית. הראה לי מה שמרת והיכן. אל תכין עדיין עיצוב.
+
+For a speech check, use a short authorized spoken sample with `asr INPUT NEW.json --language he` and compare the transcript against the recording. The silent setup clip checks the media pipeline only. `tools תמלול` reports installed language support and the last completed local transcription count, when available. The additional skills are social-taste, social-selects, social-design, social-reel, social-review and social-tools. Use reference examples with permission. The sample preference is temporary and never becomes a brand rule.
 
 ## Software and data
 

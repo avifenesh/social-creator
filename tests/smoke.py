@@ -18,6 +18,9 @@ for host in (".agents", ".claude"):
         s = (d / "SKILL.md").read_text(encoding="utf-8")
         assert f"name: {name}\n" in s and "@@" not in s and "social-edit" in s, name
         assert (d / "agents/openai.yaml").is_file()
+    for name, ref in [("social-creator", "results"), ("social-review", "delivery")]:
+        resource = home / host / "skills" / name / "references" / (ref + ".md")
+        assert "@@" not in resource.read_text(encoding="utf-8")
 cli = root / ("social-edit.cmd" if os.name == "nt" else "social-edit")
 # Only exercise recovery on the disposable CI fixture.
 if (

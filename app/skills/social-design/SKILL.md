@@ -1,6 +1,6 @@
 ---
 name: social-design
-description: Write or design Facebook posts, Instagram carousels, Story sequences or Reel covers from approved materials.
+description: Write or design Facebook posts, Instagram carousels, Story sequences or Reel covers from approved materials. עיצוב קרוסלה ופוסט.
 ---
 
 # Design for the placement
@@ -16,5 +16,9 @@ Use the current brief and approved visuals. Anchor the opening to one concrete d
 Set `@@SET@@`. Author a trusted local HTML file with local assets and one fixed-size element per slide marked `data-card`. Put `data-check` on the text boxes that should be checked for overflow. Use `@@CALL@@ cards FILE.html NEW_DIR 1080 1350` or `@@CALL@@ capture FILE.html NEW_DIR 1080 1920`. These are working sizes. Check the actual placement before final export. Use `@@CALL@@ node script.cjs` for Sharp transforms. Run layout again after copy revisions and compare the affected cards. Keep editable source and the font license.
 
 Create missing illustrative assets only when appropriate. Distinguish a staged or synthetic illustration from evidence. Avoid implying an illustrated person is a real client. Never use a customer file as a demo without permission.
+
+Even when called directly, resolve the named brand and current project first. Before a new design, initialize a private project if necessary. For a finished design, register assets and use `@@CALL@@ design PATH PAGE.html exports/V1 WIDTH HEIGHT`. Paths are relative to PATH. Register CSS, fonts and SVGs with `ingest PATH ... --document --use cleared --evidence REASON` only when their use is supported. The browser reports resources it reads. Use separate files for licensed media, never embed untracked images in HTML. Mark an intentional overlap only with a nonempty data-overlap-reason. Check the full export visually, including text interleaved with numbers. Preserve the approved editable before changing a layer.
+
+For a production handoff, always run social-review and its delivery steps. If the user requests ideas or a preview, stop there.
 
 Read the local install report at `@@REPORT@@` for available features. Keep client files local unless sharing is explicitly approved. The bundled example uses a sample font, never a default brand.

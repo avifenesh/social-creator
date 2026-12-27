@@ -1,6 +1,6 @@
 ---
 name: social-selects
-description: Select takes or moments from a folder of clips, photos or existing edits for a social story.
+description: Select takes or moments from a folder of clips, photos or existing edits for a social story. בחירת שוטים.
 ---
 
 # From footage to a story
@@ -12,5 +12,7 @@ Use `@@SET@@`. Start a new project via `@@CALL@@ init PATH "brief" --brand NAME`
 - Record ranges in source seconds using `@@CALL@@ select PATH ID START END "why this beat"`. Add `--reject` for meaningful alternatives, including obsolete offers. Keep enough surrounding material to hear every word. Use pauses or waveform valleys to refine boundaries and audition both sides of every join.
 - For photos omit timestamps with `@@CALL@@ select PATH ID "why this still"`. Select a lead, detail and payoff from the original IDs and document the focal point in the layout. For a Reel, choose an opening that earns attention and a closing that resolves it. Assemble an edit list using the original timebase. Keep a rejected shot if it supplies unique evidence for a different brief.
 - Hand off sources.json, selects.json, cited transcript ranges and a concise editorial rationale. Avoid auto-ranking by loudness, beauty, sharpness or file order alone.
+
+Use `--beat NAME` on a select for a named timeline slot. A new pick replaces the previous pick for that slot. Preserve unused alternatives with `--alternate` and use `--reject` for unusable takes. Use `@@CALL@@ choices PATH` to see current decisions. When auditioning two permitted versions use distinct slots for each opening. Show the supporting frame, spoken words, exact original range and trade-off. Honor a request to wait before cutting.
 
 Read the local install report at `@@REPORT@@` for available features. Keep client files local unless sharing is explicitly approved. The bundled example uses a sample font, never a default brand.

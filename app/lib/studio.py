@@ -108,6 +108,20 @@ if args.action in {"asr", "diarize"}:
             for w in seg.words
         ]
         dump(words)
+        if not args.model:
+            # Store diagnostics only. Never retain the transcript or client filename.
+            import datetime
+
+            status = M.parent / ("speech-" + args.language + ".json")
+            summary = dict(
+                backend="faster-whisper CPU",
+                words=len(words),
+                at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            )
+            with tempfile.TemporaryDirectory(dir=M.parent) as td:
+                staged = Path(td) / "result"
+                staged.write_text(json.dumps(summary), encoding="utf-8")
+                staged.replace(status)
     else:
         import sherpa_onnx as sh
 

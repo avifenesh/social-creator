@@ -9,7 +9,7 @@ Turn a folder of clips, brand references and feedback into an editable Reel, car
 פותחים במחשב סוכן עם גישה לקבצים ולהרצת פקודות, למשל Codex או Claude Code. מעתיקים את הבקשה הבאה לשיחה. הסוכן יוריד את הגרסה היציבה האחרונה מ־GitHub ויבדוק אותה עם קובצי דוגמה. אין צורך להוריד קובץ מראש.
 
 ```text
-התקן את Social Creator לסוכן הזה במחשב שלי. פתח את https://github.com/avifenesh/social-creator/releases/latest ובדוק מהי הגרסה היציבה האחרונה. הורד אותה לתיקייה חדשה, ודא שתג הגרסה תואם, בדוק את קובצי ההתקנה ופעל לפי SETUP.md להתקנה מלאה בחשבון שלי. שמור על הקבצים וההגדרות שלי. אל תעלה חומרים, תחבר חשבונות, תשלם או תפרסם. בדוק את שבע המיומנויות והצג את הכרטיס בעברית ואת סרטון הבדיקה. דווח בעברית איזו גרסה הותקנה, מה עובד ומה חסר.
+התקן את Social Creator לסוכן הזה במחשב שלי. פתח את https://github.com/avifenesh/social-creator/releases/latest ובדוק מהי הגרסה היציבה האחרונה. הורד אותה לתיקייה חדשה, ודא שתג הגרסה תואם, בדוק את קובצי ההתקנה ופעל לפי SETUP.md להתקנה מלאה בחשבון שלי. אם הערכה מותקנת, בדוק שהעדכון נתמך ושמור על הקבצים וההגדרות שלי. אל תעלה חומרים, תחבר חשבונות, תשלם או תפרסם. בדוק את שבע המיומנויות והצג את הכרטיס בעברית ואת סרטון הבדיקה. דווח בעברית איזו גרסה הותקנה, מה עובד ומה חסר. תן לי בקשה ראשונה לבדיקה בשיחה חדשה.
 ```
 
 בסיום אמורים להופיע כרטיס בעברית וסרטון שקט של שתי שניות. אם רשימת המיומנויות עוד לא התעדכנה, פתחו שיחה חדשה באותו סוכן. אפשר לבקש התקנה בסיסית באמצעות `--profile core` כדי להתחיל בלי להוריד מודלים.
@@ -19,7 +19,7 @@ Turn a folder of clips, brand references and feedback into an editable Reel, car
 Paste this into a desktop agent that can download files and run local commands. The agent handles setup. A browser-only chat cannot install software on your computer.
 
 ```text
-Install Social Creator for this agent on my computer. Resolve the latest stable release at https://github.com/avifenesh/social-creator/releases/latest and download its source to a new folder. Verify the tag matches, inspect the installer and follow that release’s SETUP.md for a full installation under my user account. Preserve my files and settings. Do not upload material, connect accounts, spend money or publish. Verify all seven skills, show me the Hebrew sample card and test video, and report the installed version, what works and what is missing.
+Install Social Creator for this agent on my computer. Resolve the latest stable release at https://github.com/avifenesh/social-creator/releases/latest and download its source to a new folder. Verify the tag matches, inspect the installer and follow that release’s SETUP.md for a full installation under my user account. If already installed, check that the upgrade is supported. Preserve my files and settings. Do not upload material, connect accounts, spend money or publish. Verify all seven skills, show me the Hebrew sample card and test video, and report the installed version, what works and what is missing. Give me a first task to try in a new session.
 ```
 
 The setup writes to your user account. It renders a Hebrew card and a silent two-second video, imports both and checks a sample edit. Ask to see the installation report if any component is missing. A fresh chat may be needed for skill discovery.
@@ -44,5 +44,11 @@ The full profile downloads about 5.6 GB of model files. A full Apple Silicon ins
 | `social-reel` | Cut video, edit sound, time captions and keep a clean master. |
 | `social-review` | Review the draft and check changes against the last version. |
 | `social-tools` | Find the media commands and check the installed runtime. |
+
+## Work from a shoot
+
+Start a new session with `$social-creator` in Codex or `/social-creator` in Claude Code. Ask for two openings from the same shoot. Keep the rest of the edit identical. Choose one after viewing the private comparison. Give the agent a specific revision and ask to see what changed in the picture, timing, captions and sound.
+
+The [draft handoff](app/skills/social-review/references/delivery.md) checks the tracked inputs again and copies only the named files into a new local folder. The private project keeps the editable work, decisions and history. [Supplied results](app/skills/social-creator/references/results.md) can inform a later cut. No publishing account is connected. See [update and recovery](SETUP.md#update-or-recover-an-installation) for repeat installations.
 
 Keep client projects separate and use only authorized material. [SETUP.md](SETUP.md) covers supported hosts, command lines, installation paths, checks and recovery. The bundled [FFmpeg skill scripts](app/vendor/ffmpeg-skill/LICENSE) and [IBM Plex font](app/fonts/Plex-LICENSE.txt) retain their licenses.
