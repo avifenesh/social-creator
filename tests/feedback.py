@@ -83,10 +83,29 @@ import edit_lens, numpy
 img=numpy.random.default_rng(0).integers(0,255,(120,120,3),dtype=numpy.uint8)
 assert edit_lens.moved_band(img,numpy.roll(img,-24,axis=0))==("20% strip at top","matching strip at bottom")
 assert edit_lens.moved_band(img,img) is None
+from pathlib import Path
+from PIL import ImageDraw
+still=edit_lens.photo(Path(sys.argv[2]))
+w,h=still.size
+changed=still.copy()
+ImageDraw.Draw(changed).rectangle((w//3,h//3,w//2,4*h//10),fill="black")
+assert edit_lens.crop_hint(still,changed) is None
+from unittest.mock import patch
+f,g=Path("a.mp4"),Path("b.mp4")
+def samples(p,d):
+    return numpy.full((2,120,120,3),255 if p==f else 0),d/120
+with patch.object(edit_lens,"kind",return_value="video"),patch.object(edit_lens,"timeline",side_effect=[dict(duration=i,audio=False) for i in (45,40)]),patch.object(edit_lens,"frames",side_effect=samples):
+    assert {c["element"] for c in edit_lens.inspect(f,g)["changes"]}=={"duration","opening"}
+
+assert edit_lens.crop_hint(still,still.crop((w//8,h//8,7*w//8,7*h//8))) is not None
 """
     lib = root / "app/lib" if len(sys.argv) > 1 else repository / "app/lib"
     subprocess.run(
-        [tool[0], "-c", test_bands, lib], check=True, cwd=work, env=env, timeout=30
+        [tool[0], "-c", test_bands, lib, repository / "docs/images/slide-1.jpg"],
+        check=True,
+        cwd=work,
+        env=env,
+        timeout=30,
     )
     measured = run("inspect", first, second)
     fields = {c["element"] for c in measured["changes"]}
@@ -208,6 +227,11 @@ assert edit_lens.moved_band(img,img) is None
     run("vote", code, key, bad=True)
     assert run("results")["completed_by_channel"]["voice"]["baseline"] == 1
     assert "caution" in run("context")["hints"][0]
+    assert "caution" in run("context", "--placement", "reel")["hints"][0]
+    assert run("dismiss", "voice", "lines", "--placement", "cover")["dismissed"] == 1
+    assert not run("context", "--placement", "cover")["hints"]
+    assert run("context", "--placement", "reel")["hints"]
+    assert run("context")["hints"][0]["excluded_placements"] == ["cover"]
     assert run("dismiss", "voice", "lines")["dismissed"] == 1
     assert not run("context")["hints"]
     for label in ("tie", "neither", "A", "B"):

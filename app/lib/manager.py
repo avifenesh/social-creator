@@ -227,12 +227,14 @@ def dismiss(db, namespace, channel, element, placement):
 
     if not has(db, "creative_notes"):
         return 0
-    db.execute("CREATE TABLE IF NOT EXISTS creative_hidden (note INTEGER PRIMARY KEY)")
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS creative_hidden (note INTEGER, excluded TEXT, PRIMARY KEY(note,excluded))"
+    )
     cur = db.execute(
-        """INSERT OR IGNORE INTO creative_hidden SELECT id FROM creative_notes
+        """INSERT OR IGNORE INTO creative_hidden SELECT id,CASE WHEN placement='' THEN ? ELSE '' END FROM creative_notes
         WHERE ((?='' AND namespace LIKE 'folder:%') OR namespace=?) AND channel=? AND element=?
         AND (?='' OR placement=? OR placement='')""",
-        (namespace, namespace, channel, element, placement, placement),
+        (placement, namespace, namespace, channel, element, placement, placement),
     )
     return cur.rowcount
 
@@ -281,11 +283,11 @@ def current(rows):
 
 
 def profile(db, brand, args):
-    from creative import hints
+    from creative import feedback
 
     rows = history(db, brand)
     out = {
-        "creative_hints": hints(db, "brand:" + brand),
+        "creative_hints": feedback(db, "brand:" + brand, ""),
         "manager": args.manager,
         "brand": brand,
         "rules": current(rows),

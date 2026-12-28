@@ -273,6 +273,8 @@ def crop_hint(original, target):
     if seek.std() < 12:
         return None
     # Use a coarse search for candidates. Require a close match, not just a new ratio.
+    full = np.linspace(0, 95, 24).round().astype(int)
+    identity = np.abs(source[full[:, None], full] - seek).mean()
     best = (float("inf"), None)
     for f in np.linspace(1, 0.5, 11):
         w, h = round(96 * tw * scale / ow * f), round(96 * th * scale / oh * f)
@@ -287,7 +289,7 @@ def crop_hint(original, target):
         j, i = np.unravel_index(np.argmin(distances), distances.shape)
         if distances[j, i] < best[0]:
             best = (distances[j, i], [round(float(z) * 100 / 96) for z in (i, j, w, h)])
-    return best[1] if best[0] < min(18, seek.std() * 0.4) else None
+    return best[1] if best[0] < min(18, seek.std() * 0.4, identity * 0.75) else None
 
 
 def moved_band(x, y):
@@ -395,13 +397,15 @@ def inspect(before, after):
                 "audio" if b["audio"] else "silent",
             )
         if typ == "video":
-            x, s = frames(before, a["duration"])
-            y, t = frames(after, b["duration"])
+            # Use the same time grid even if the edits have different runtimes.
+            span = max(a["duration"], b["duration"])
+            x, s = frames(before, span)
+            y, _ = frames(after, span)
             n = min(len(x), len(y))
             first = np.flatnonzero(
                 np.abs(x[:n].astype(float) - y[:n]).mean(axis=(1, 2, 3)) > 12
             )
-            if s == t and len(first):
+            if len(first):
                 detail["first_visible_change_seconds"] = round(float(first[0]) * s, 3)
                 if first[0] == 0:
                     change(
