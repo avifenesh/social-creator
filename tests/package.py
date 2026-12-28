@@ -13,6 +13,7 @@ TOP = (
     "v1.1-manifest.json",
     "v1.2-manifest.json",
     "v1.3-manifest.json",
+    "v1.3.1-manifest.json",
     "setup.sh",
     "setup.ps1",
     "SETUP.md",

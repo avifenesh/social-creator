@@ -17,8 +17,9 @@ import zipfile
 from pathlib import Path
 from time import monotonic
 
-VERSION = "v1.3.1"
+VERSION = "v1.4.0"
 PREVIOUS = {
+    "2137c2c9e5b293676dc8ffc4c6fd43b14d282dbab02265a83fb5a3099f352049": "v1.3.1-manifest.json",
     "4f08d61c750cc409a2941a7b9fc74119180af2d3e831f1a87b6a4461592219aa": "v1.3-manifest.json",
     "9677734585865a0511e339a0e46775665a6764361eace9025c76bba6273d3d71": "v1.2-manifest.json",
     "df2221f1435e4c3b88e5b4c3a8c1ef58115ddbd23b27a2277c4bce67396ea5b5": "v1.1-manifest.json",
@@ -59,7 +60,7 @@ change = parser.add_mutually_exclusive_group()
 change.add_argument(
     "--upgrade",
     action="store_true",
-    help="Upgrade a managed v1.0.0, v1.1.0, v1.2.0 or v1.3.0 installation or resume an interrupted upgrade",
+    help="Upgrade a managed v1.0.0, v1.1.0, v1.2.0, v1.3.0 or v1.3.1 installation or resume an interrupted upgrade",
 )
 change.add_argument(
     "--rollback",
@@ -274,6 +275,11 @@ def verified():
         sha(SRC / "v1.3-manifest.json")
         == "a3691387bc735ed795aeabddbf1f409201c7ce7873c165a8cf436a8a5c117f6d",
         "Unexpected v1.3 compatibility manifest",
+    )
+    check(
+        sha(SRC / "v1.3.1-manifest.json")
+        == "744b1368af15af82f2dc707c01c1ff0dc958deee5e9de8656731e78312b744cf",
+        "Unexpected v1.3.1 compatibility manifest",
     )
     payload = {k: v for k, v in files.items() if k.startswith("app/")}
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
@@ -788,7 +794,7 @@ def content(path):
 
 
 def update(release, rollback_rules=None):
-    journal = ROOT / "upgrade-v1.3.1.json"
+    journal = ROOT / "upgrade-v1.4.json"
     check(not journal.is_symlink(), "Preserve linked recovery data")
     prior_edition = (
         read(journal)["report"]["edition"]
@@ -1079,7 +1085,7 @@ def install_or_upgrade(release, rollback_rules=None):
         "Preserve linked tool directory",
     )
     current = marker.read_text().strip() if marker.is_file() else None
-    journal = ROOT / "upgrade-v1.3.1.json"
+    journal = ROOT / "upgrade-v1.4.json"
     check(not journal.is_symlink(), "Preserve linked recovery data")
     interrupted = journal.is_file() and not read(journal).get("complete")
     if args.rollback or (args.upgrade and (current in PREVIOUS or interrupted)):

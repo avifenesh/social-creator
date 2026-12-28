@@ -39,7 +39,7 @@
         if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
       } catch {}
     </script>
-    <link rel="stylesheet" href="guide.css?v=morning" />
+    <link rel="stylesheet" href="guide.css?v=edits" />
     <noscript>
       <style>
         .copy:not(.code), .nav-toggle, .theme, .toggle, .time, .note, .switch,
@@ -52,7 +52,7 @@
         }
       </style>
     </noscript>
-    <script src="guide.js?v=taste" defer></script>
+    <script src="guide.js?v=edits" defer></script>
   </head>
   <body id="top">
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -273,7 +273,7 @@
                 ><span>העתקה</span>
               </button>
             </div>
-            <p id="install-prompt">התקן או עדכן את <bdi>Social Creator</bdi> לסוכן הזה במחשב שלי. פתח את <bdi class="repo-url">https://github.com/avifenesh/social-creator/<wbr>releases/latest</bdi> והורד את הגרסה היציבה האחרונה לתיקייה חדשה. אמת את התג, בדוק את הקבצים ופעל לפי <bdi>SETUP.md</bdi> להתקנה מלאה עם <bdi>--learn auto</bdi>. הוסף לסוכן כלל קבוע ללמידה מקומית מהבחירות והתיקונים שלי בזמן יצירה ועיצוב. שמור על הקבצים וההגדרות שלי. אל תעלה חומרים, תחבר חשבונות, תשלם או תפרסם. בדוק את שבע המיומנויות, הצג את הכרטיס בעברית ואת סרטון הבדיקה ודווח איזו גרסה הותקנה ומה עובד. הסבר איך לבדוק את הלמידה בשיחה חדשה ואיך להשהות אותה.</p>
+            <p id="install-prompt">התקן או עדכן את <bdi>Social Creator</bdi> לסוכן הזה במחשב שלי. פתח את <bdi class="repo-url">https://github.com/avifenesh/social-creator/<wbr>releases/latest</bdi> והורד את הגרסה היציבה האחרונה לתיקייה חדשה. אמת את התג, בדוק את הקבצים ופעל לפי <bdi>SETUP.md</bdi> להתקנה מלאה עם <bdi>--learn auto</bdi>. הוסף לסוכן כלל קבוע ללמידה מקומית מהבחירות והתיקונים שלי בזמן יצירה ועיצוב. שמור על הקבצים וההגדרות שלי. אל תעלה חומרים, תחבר חשבונות, תשלם או תפרסם. בדוק את שבע המיומנויות, הצג את הכרטיס בעברית ואת סרטון הבדיקה ודווח איזו גרסה הותקנה ומה עובד. הסבר איך לבדוק את הלמידה בשיחה חדשה ואיך להשהות אותה. בדוק גם השוואה בין טיוטה לעריכה שלי וכרטיס בחירה עיוורת עם קובצי דוגמה בפרופיל בדיקה נפרד.</p>
             <div class="sheet-links">
               <a href="https://github.com/avifenesh/social-creator/blob/main/prompt-he.txt"
                 >פתיחה כטקסט
@@ -302,6 +302,9 @@
               ><svg class="i i-focus" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-focus" /></svg
               ><span>הטעם האישי והמותג</span
               ><svg class="i i-left" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-left" /></svg></a
+              ><a href="#edits"
+              ><svg class="i i-edit" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edit" /></svg
+              ><span>עריכה ובחירה עיוורת</span><svg class="i i-left" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-left" /></svg></a
             ><a href="#shots"
               ><svg class="i i-video" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-video" /></svg
               ><span>בחירת שוטים לריל</span
@@ -334,6 +337,7 @@
               <option value="cover">בחירת קאבר</option>
               <option value="brief">מסירת בריף</option>
               <option value="taste">הטעם האישי והמותג</option>
+              <option value="edits">עריכה ובחירה עיוורת</option>
               <option value="shots">בחירת שוטים לריל</option>
               <option value="formats">התאמה לערוץ</option>
               <option value="revision">תיקון נקודתי</option>
@@ -466,6 +470,7 @@
                 </div>
                 <p id="prompt-15">הנה צילומים חדשים של [שם המותג]. בחר קאבר וכתוב כותרת. מה מתוך התיקונים שלי השפיע על הבחירה? מה היה חד־פעמי? הראה לי גם חלופה אחת.</p>
               </div>
+              <p class="aside"><a href="#edits">להשוואה בין הטיוטה לעריכה שלכם ולבחירה עיוורת</a></p>
               <p class="aside">הפרופיל נשמר בחשבון המשתמש במחשב. אפשר לומר ״השהה את הלמידה״, ״חדש את הלמידה״ או ״תפסיק להחיל את ההעדפה הזאת״. במחשב משותף עדיף חשבון משתמש נפרד לכל מנהל ומנהלת.</p>
               <div class="request">
                 <div class="request-title">
@@ -478,6 +483,41 @@
                 </div>
                 <p id="prompt-3">השווה את הגרסה שאושרה לגרסה שנפסלה. ליד כל הבדל ציין מה ראית בקבצים ומה אתה משער. שאל אותי מה הכריע. שמור בתיק הפרויקט רק את ההעדפות שאאשר, וציין על אילו תוצרים הן חלות. תן לי קישור לקובץ ששמרת.</p>
               </div>
+            </article>
+            <article id="edits">
+              <h3 tabindex="-1">מה הסוכן לומד מהעריכה שלכם?</h3>
+              <p class="intro">הזזתם את הכותרת, קיצרתם את הפתיח או החלפתם את השוט הראשון? צרפו לשיחה את הטיוטה ואת מה שערכתם. הסוכן רואה את הקבצים שמסרתם לו. הוא לא עוקב אחרי מה שקורה בתוכנת העריכה.</p>
+              <div class="request"><div class="request-title">
+                <h4>מה השתנה בין שתי הגרסאות?</h4>
+                <button type="button" data-copy="prompt-16" class="copy compact">
+                  <svg class="i i-copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy" /></svg>
+                  <svg class="i i-done" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-done" /></svg>
+                  <span>העתקה</span>
+                </button>
+              </div><p id="prompt-16">צירפתי את הטיוטה ואת הגרסה שערכתי ל[שם המותג]. השווה ביניהן. הראה לי מה השתנה ומה לדעתך הסיבה. דלג על הבדלי ייצוא. שמור את התיקון כרמז למותג הזה בלבד. רק מה שאאשר יהפוך להעדפה קבועה.</p></div>
+              <p class="intro">איזה קאבר הייתם משאירים? בדוגמה הזאת רק מיקום הכותרת משתנה. הבחירה כאן היא להמחשה בלבד ואינה נשמרת.</p>
+              <div class="cover-test" role="group" aria-label="בחירת מיקום לכותרת">
+                <button type="button" data-position="above" aria-pressed="false" aria-label="כותרת מעל לתמונה"><span class="trial-photo"><span class="trial-title">הספל של הבוקר</span><span class="frame pic-0"></span></span><bdi>A</bdi></button>
+                <button type="button" data-position="below" aria-pressed="false" aria-label="כותרת מתחת לתמונה"><span class="trial-photo"><span class="frame pic-0"></span><span class="trial-title">הספל של הבוקר</span></span><bdi>B</bdi></button>
+              </div>
+              <p class="aside" id="trial-answer" aria-live="polite">בחרו קאבר כדי לראות איך אפשר להסביר לסוכן מה הכריע.</p>
+              <div class="request"><div class="request-title">
+                <h4>בחירה עיוורת על חומר חדש</h4>
+                <button type="button" data-copy="prompt-17" class="copy compact">
+                  <svg class="i i-copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy" /></svg>
+                  <svg class="i i-done" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-done" /></svg>
+                  <span>העתקה</span>
+                </button>
+              </div><p id="prompt-17">הכן שני קאברים מאותם חומרים ולפי אותו בריף. סיים את הראשון לפני שתבדוק מה למדת עליי. בשני השתמש בהעדפות שלי. שנה רק את מיקום הכותרת. ערבב את הסדר והצג לי כרטיס בחירה בלי לגלות איזו גרסה היא איזו. חכה לבחירה שלי.</p></div>
+              <p class="aside">בכרטיס האישי אפשר לבחור גרסה, תיקו או אף אחת. מעתיקים את התשובה לצ׳אט. רק אז הסוכן חושף מה נבחר. בחירה אחת לא קובעת את הטעם שלכם.</p>
+              <div class="request"><div class="request-title">
+                <h4>בדיקה בשיחה הבאה</h4>
+                <button type="button" data-copy="prompt-18" class="copy compact">
+                  <svg class="i i-copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy" /></svg>
+                  <svg class="i i-done" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-done" /></svg>
+                  <span>העתקה</span>
+                </button>
+              </div><p id="prompt-18">עבור ל[שם המותג]. הראה לי אילו תיקונים חזרו, מה בחרתי בהשוואות ומה עדיין בגדר ניחוש. הפסק להציע את [הבחירה הישנה] גם על סמך תיקונים קודמים. הראה לי מה נשאר בפרופיל של המותג הזה.</p></div>
             </article>
             <article id="shots">
               <h3 tabindex="-1">איך רואים מה הסוכן בחר לפני שהוא עורך?</h3>

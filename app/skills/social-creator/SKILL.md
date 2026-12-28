@@ -5,6 +5,8 @@ description: Create a social package from a brief or existing shots, including H
 
 # Social creator
 
+When a manager returns their own file, compare the original and revision using social-taste's [edit workflow](../social-taste/references/edits.md). For blind comparisons prepare the control before recall. Keep current client requirements fixed.
+
 Start with the material the user points to. Identify the audience, the change a viewer should understand, the action, the placement and the factual source. If a detail can be resolved from the files, resolve it there. Ask one concise question only when a missing decision materially changes the result. Never assume approval to publish.
 
 Use `@@SET@@`. Read sibling skills from the same skills directory. Read the relevant ones as needed.

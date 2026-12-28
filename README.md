@@ -4,12 +4,18 @@ Turn a folder of clips, brand references and feedback into an editable Reel, car
 
 [יצירת תוכן עם סוכן AI](https://avifenesh.github.io/social-creator/) · [PDF](docs/social-guide-he.pdf) · [בקשת התקנה להעתקה](prompt-he.txt) · [Setup details](SETUP.md)
 
+## Learning from the work
+
+Give the agent an original and your own final edit. It can measure what changed in the copy, picture, sound or cut. One change is a clue. You decide what becomes a preference.
+
+Ask for a blind review on a new brief. The agent makes the control before recall, then a second version with the same material. The local card hides the order. Answer in chat to reveal the result. See the [Hebrew walkthrough](https://avifenesh.github.io/social-creator/#edits) and [commands and limits](SETUP.md#returned-edits-and-blind-review).
+
 ## התקנה בבקשה אחת
 
 פותחים במחשב סוכן עם גישה לקבצים ולהרצת פקודות, למשל Codex, Claude Code או Antigravity. מעתיקים את הבקשה הבאה לשיחה. הסוכן יוריד את הגרסה היציבה האחרונה מ־GitHub ויבדוק אותה עם קובצי דוגמה. אין צורך להוריד קובץ מראש.
 
 ```text
-התקן או עדכן את Social Creator לסוכן הזה במחשב שלי. פתח את https://github.com/avifenesh/social-creator/releases/latest והורד את הגרסה היציבה האחרונה לתיקייה חדשה. אמת את התג, בדוק את הקבצים ופעל לפי SETUP.md להתקנה מלאה עם --learn auto. הוסף לסוכן כלל קבוע ללמידה מקומית מהבחירות והתיקונים שלי בזמן יצירה ועיצוב. שמור על הקבצים וההגדרות שלי. אל תעלה חומרים, תחבר חשבונות, תשלם או תפרסם. בדוק את שבע המיומנויות, הצג את הכרטיס בעברית ואת סרטון הבדיקה ודווח איזו גרסה הותקנה ומה עובד. הסבר איך לבדוק את הלמידה בשיחה חדשה ואיך להשהות אותה.
+התקן או עדכן את Social Creator לסוכן הזה במחשב שלי. פתח את https://github.com/avifenesh/social-creator/releases/latest והורד את הגרסה היציבה האחרונה לתיקייה חדשה. אמת את התג, בדוק את הקבצים ופעל לפי SETUP.md להתקנה מלאה עם --learn auto. הוסף לסוכן כלל קבוע ללמידה מקומית מהבחירות והתיקונים שלי בזמן יצירה ועיצוב. שמור על הקבצים וההגדרות שלי. אל תעלה חומרים, תחבר חשבונות, תשלם או תפרסם. בדוק את שבע המיומנויות, הצג את הכרטיס בעברית ואת סרטון הבדיקה ודווח איזו גרסה הותקנה ומה עובד. הסבר איך לבדוק את הלמידה בשיחה חדשה ואיך להשהות אותה. בדוק גם השוואה בין טיוטה לעריכה שלי וכרטיס בחירה עיוורת עם קובצי דוגמה בפרופיל בדיקה נפרד.
 ```
 
 [איך הסוכן לומד תוך כדי עבודה](https://avifenesh.github.io/social-creator/#taste) · אחרי ההתקנה אפשר לעבוד כרגיל. הסוכן לומד מבחירות ומתיקונים גם בעיצוב אתר, בעריכת סרטון או בכתיבה. אפשר לבקש ממנו להשהות את הלמידה בכל שלב.
@@ -21,7 +27,7 @@ Turn a folder of clips, brand references and feedback into an editable Reel, car
 Paste this into a desktop agent that can download files and run local commands. The agent handles setup. A browser-only chat cannot install software on your computer.
 
 ```text
-Install or update Social Creator for this agent. Resolve the latest stable release at https://github.com/avifenesh/social-creator/releases/latest and download its source to a new folder. Verify the tag, inspect the files and follow SETUP.md for a full installation with --learn auto. Add a standing rule for this agent to learn locally from my choices and corrections during design and creative work. Preserve existing files and settings. Do not upload material, connect accounts, spend money or publish. Verify the seven skills, show the Hebrew card and sample video, and report the version and checks. Explain how to test learning in a new session and pause it.
+Install or update Social Creator for this agent. Resolve the latest stable release at https://github.com/avifenesh/social-creator/releases/latest and download its source to a new folder. Verify the tag, inspect the files and follow SETUP.md for a full installation with --learn auto. Add a standing rule for this agent to learn locally from my choices and corrections during design and creative work. Preserve existing files and settings. Do not upload material, connect accounts, spend money or publish. Verify the seven skills, show the Hebrew card and sample video, and report the version and checks. Explain how to test learning in a new session and pause it. Also verify an edit comparison and a blind review card with sample files in an isolated test profile.
 ```
 
 The prompt enables local creative memory across ordinary design, writing and editing conversations. The agent consults prior choices and records short feedback, even when another skill is in use. No background recorder runs. Use separate OS accounts for separate people. [Controls and storage](SETUP.md#continuous-learning).

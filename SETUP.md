@@ -33,9 +33,9 @@ The default profile is full. Add `--plan` to check locations and collisions befo
 
 ## Update or recover an installation
 
-Read the local report before changing a managed installation. Resolve the latest stable tag once, as for a new install. Keep the original host selection and custom path. For a ready v1.0.0, v1.1.0, v1.2.0 or v1.3.0 install, append `--upgrade --plan` to the command above. If the check succeeds, run it with `--upgrade` and the requested profile. The same command resumes a stopped migration. Run the normal command to repeat the current release or add the full profile. Keep the original installer until verification finishes.
+Read the local report before changing a managed installation. Resolve the latest stable tag once, as for a new install. Keep the original host selection and custom path. For a ready v1.0.0, v1.1.0, v1.2.0, v1.3.0 or v1.3.1 install, append `--upgrade --plan` to the command above. If the check succeeds, run it with `--upgrade` and the requested profile. The same command resumes a stopped migration. Run the normal command to repeat the current release or add the full profile. Keep the original installer until verification finishes.
 
-A changed program, skill or unrecognized edition needs review. Leave local edits in place and report their paths. Never delete an installation to force an upgrade. The migration checks each managed file and keeps a private recovery record in `~/.social-creator/upgrade-v1.3.1.json`. To reverse that migration, use this same installer with the original host arguments and `--rollback`. It restores the previous managed program, registrations and report. It leaves user projects and added downloads in place. Do not add another host during recovery. Additional registrations can prevent automatic rollback. Check health again. Other older editions have no automatic migration in this release.
+A changed program, skill or unrecognized edition needs review. Leave local edits in place and report their paths. Never delete an installation to force an upgrade. The migration checks each managed file and keeps a private recovery record in `~/.social-creator/upgrade-v1.4.json`. To reverse that migration, use this same installer with the original host arguments and `--rollback`. It restores the previous managed program, registrations and report. It leaves user projects and added downloads in place. Do not add another host during recovery. Additional registrations can prevent automatic rollback. Check health again. Other older editions have no automatic migration in this release.
 
 ## Continuous learning
 
@@ -56,6 +56,24 @@ Ask in normal language to pause, resume, view or retire a preference. The follow
 - `creative use ID` changes the default. `creative use ID --here` assigns this directory only. `creative unbind` removes that assignment. Each tool uses its working directory.
 - `creative remove` removes the managed rules and activation settings, preserving the private profiles. `creative enable ID --host all` can re-enable all three hosts. Substitute `codex`, `agy` or `claude` to register a single host. A rollback removes new registrations. If the original release already had continuous learning active, the integration stays in place. Changes inside a managed block stop automatic removal.
 - In a new conversation, give the agent a recurring personal design preference and one exception. Open another session and request an ordinary draft. Verify the preference affected it, the exception stayed behind and the agent can explain its choice.
+
+## Returned edits and blind review
+
+Run `python3 tests/feedback.py "HOME"` from the release source after setup. Substitute the installation home directory and use `python` on Windows. This integration check creates a disposable manager and synthetic votes. Never apply them to a working profile. In an ordinary session ask the agent to review a pair of your own files or follow the [full workflow](app/skills/social-taste/references/edits.md).
+
+Commands below follow the local `social-edit` launcher. The manager ID must match the active profile for every write. Add `--brand KEY` for each identified client and `--placement NAME` when a decision is specific to one format.
+
+- `creative look FILE...` checks a set of photos, captions or clips. Preview sampling finds possible changes, space for a heading and exceptions in the set. Confirm focus, readability and shot boundaries directly.
+- `creative inspect ORIGINAL RETURNED` measures a pair without saving it. Supply UTF-8 .txt or .md, JPEG, PNG, WebP, or local video or audio such as MP4, MOV, WAV and MP3. This works on the supplied files. It has no editor plug-in, background watcher or chat collector.
+- `creative edit ORIGINAL RETURNED --only lines --only first-beat --item VERSION --manager ID --brand KEY` stores only the chosen measurements as tentative evidence. Select the elements the inspection actually returned. Keep the same item ID for retries. No automatic promotion. A file difference cannot tell you who edited it or why.
+- `creative dismiss voice lines --manager ID --brand KEY` removes old hints about line count from recall. Retiring a confirmed rule also silences older hints for that element in its scope. The local history stays private.
+- `creative brief --brand KEY --manager ID --out NEW.json` exports a private copy of confirmed client decisions. Use `--against OLD.json` to compare it with an earlier copy. Keep the owner's approved guide authoritative.
+- `creative context --baseline` returns no taste data for that call. Prepare a control in a clean session before normal recall. Hold the brief and assets fixed when preparing the second option. If an agent already saw the profile, use a separate clean session. Pausing the whole account is unnecessary.
+- `creative compare CONTROL PERSONALIZED --item NEW_PAIR --channel voice --element opening --manager ID --brand KEY --out CHOICE.html` creates a private, offline card with randomized order. It embeds both options. Only share the card with permission. Do not include IDs, approval marks, filenames or labels in the content. The card hides the answer from the reviewer. The person making it knows the inputs.
+- Relay the manager's choice in chat with `creative vote CODE A --manager ID --brand KEY`. Use the actual code and answer, one of A, B, tie or neither. A vote is final for the comparison and never writes a preference. `creative results --manager ID --brand KEY` shows totals by channel, pending votes and repeated corrections. Compare new material over time. A loss or rejection flags the matching tentative element for another look.
+
+The profile keeps item and file fingerprints, measured traits, selection history and a private mapping for each comparison. It does not store the input files. Text whitespace and image metadata are normalized. A different export can evade duplicate detection. Reserve unseen inputs and keep derivatives out of study yourself. Preview frames, change regions, crop estimates, contrast and audio levels are checks to inspect, with no guarantee of detecting all edits. Listen to the full track and compare finished frames before relying on them.
+
 
 ## Local taste profiles
 

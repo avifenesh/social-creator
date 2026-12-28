@@ -1,9 +1,11 @@
 ---
 name: social-taste
-description: Learn and recall creative taste from examples, design feedback and corrections. Manage automatic learning, profile selection and brand preferences. טעם אישי, תיקוני עיצוב והשהיית למידה.
+description: Learn and recall creative taste from examples, edited files, blind comparisons and corrections. Manage automatic learning, profile selection and brand preferences. טעם אישי, תיקוני עיצוב והשהיית למידה.
 ---
 
 # Taste and brand evidence
+
+For actual before/after files, a returned edit, a private brand brief or a blind comparison, use [edits and reviews](references/edits.md). For a requested blind test start with `@@SET@@` and `@@CALL@@ creative context --baseline`. Freeze the control before normal recall.
 
 For ordinary creative work and short follow-ups, use `@@SET@@` and `@@CALL@@ creative context` even when another skill is doing the work. Add --brand KEY for an identified client. No project setup is required. If enabled, apply relevant decisions and record each meaningful user correction before answering. Keep a one-off out of the profile. Use [continuous learning](references/continuous.md) for details, controls or a change of manager. If paused, skip automatic reading and writing.
 

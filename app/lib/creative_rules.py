@@ -37,16 +37,21 @@ def read(home):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def rule(launcher):
+def rule(launcher, *, legacy=False):
     command = (
         "& '" + str(launcher).replace("'", "''") + "'"
         if os.name == "nt"
         else shlex.quote(str(launcher))
     )
     check(not any(c in command for c in "\n\r`"), "Use a plain installation path")
+    edits = (
+        ""
+        if legacy
+        else " For a blind test, add `--baseline` first and finish the control before recall. For a returned manager edit, inspect both files and save only relevant changes as tentative evidence."
+    )
     return f"""{START}
 ## Creative work
-For everyday design, layouts, websites, images, editing, video, copy and creative feedback, even short follow-ups or when using another skill, first run `{command} creative context`. Add `--brand KEY` only for the identified client. Apply relevant choices. If enabled, record the user's choices and corrections in the same turn using the returned commands. Keep one-offs in the draft. Never save prompts, private details or your own suggestions. Skip unrelated work. No skill invocation needed.
+For everyday design, layouts, websites, images, editing, video, copy and creative feedback, even short follow-ups or when using another skill, first run `{command} creative context`. Add `--brand KEY` only for the identified client.{edits} Apply relevant choices. If enabled, record the user's choices and corrections in the same turn using the returned commands. Keep one-offs in the draft. Never save prompts, private details or your own suggestions. Skip unrelated work. No skill invocation needed.
 {END}
 """
 
@@ -180,11 +185,10 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False, keep=()
     retained = {k: v for k, v in records.items() if k in keep}
     changes = []
     for host in sorted(set(hosts) | set(records)):
-        if remove and host in retained:
-            continue
         path = target(home, host)
         old = records.get(host)
-        block = rule(launcher)
+        drop = remove and host not in retained
+        block = rule(launcher, legacy=remove)
         if host == "agy":
             block = "---\ntrigger: always_on\n---\n\n" + block
         if old and host == "codex":
@@ -209,6 +213,7 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False, keep=()
                 if START.encode() in candidate or END.encode() in candidate:
                     old = dict(old, path=str(path))
                 elif remove:
+                    retained.pop(host, None)
                     continue
                 else:
                     old = None
@@ -223,7 +228,7 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False, keep=()
         path_check(home, path)
         before = content(path)
         if old:
-            after = amend(before, old, host, path, None if remove else block)
+            after = amend(before, old, host, path, None if drop else block)
         else:
             check(not remove, "Missing rule registration")
             check(
@@ -237,6 +242,8 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False, keep=()
             old = {"path": str(path), "created": before is None, "prefix": prefix}
             after = (before or b"") + (prefix + block).encode()
         records[host] = dict(old, path=str(path), block=old["prefix"] + block)
+        if host in retained:
+            retained[host] = records[host]
         changes.append((path, before, after))
     if remove:
         state = dict(previous, rules=retained) if retained else {}

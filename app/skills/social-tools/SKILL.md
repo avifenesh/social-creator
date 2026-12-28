@@ -9,6 +9,9 @@ Set `@@SET@@`. Use `@@CALL@@ tools KEYWORD` for an on-demand list of relevant ca
 
 | Job | Arguments after @@CALL@@ |
 | --- | --- |
+| Find subject and type candidates | `creative look FILE...` |
+| Measure a returned edit | `creative inspect BEFORE AFTER` |
+| Compare alternatives anonymously | Follow [the review workflow](../social-taste/references/edits.md) |
 | Get the FFmpeg machine check | `doctor --json` |
 | Editable sequence in Blender | `sequence edit.fcpxml NEW.blend` for straight cuts from ff render at an integer frame rate with matching audio and video sources. Reopens and checks source links and exact frame ranges. |
 | Check the broader runtime | `health` |

@@ -5,6 +5,8 @@ description: Cut and finish short social video from footage, including voice cle
 
 # Social Reel
 
+On a returned cut inspect both timelines and review audio changes separately using [the edit workflow](../social-taste/references/edits.md). A shorter runtime alone cannot tell you which pauses should go.
+
 Use the shot ledger from social-selects or review the source directly for a single edit. Set `@@SET@@`. Run the bundled FFmpeg commands through `@@CALL@@ ff TOOL`. Keep originals read-only.
 
 1. Use `ff probe` on the originals before planning. Check orientation, HDR, variable frame rate and microphone layout. Reframe around the subject. Compare a still before and after any color conversion.

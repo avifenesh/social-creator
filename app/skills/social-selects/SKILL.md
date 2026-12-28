@@ -5,6 +5,8 @@ description: Select takes or moments from a folder of clips, photos or existing 
 
 # From footage to a story
 
+Use `@@SET@@` and `@@CALL@@ creative look FILE...` on authorized shots for scene samples, possible space for type and recurring features or exceptions. Inspect the indicated frames in context. A sampled contrast estimate cannot establish legibility on an export, nor can a repeated color establish taste.
+
 Use `@@SET@@`. Start a new project via `@@CALL@@ init PATH "brief" --brand NAME` if needed. Register sources with `@@CALL@@ ingest PATH FILE... --use review --evidence "source and authorized uses"`. Open the contact sheets under PATH/contact. Watch contiguous portions, including leading and trailing handles, before locking a cut. Contacts alone cannot reveal delivery, focus changes or clicks.
 
 - For speech use `@@CALL@@ asr INPUT PATH/words.json --language he` (or en). Index each source separately with `@@CALL@@ index PATH ID PATH/words.json`, then `@@CALL@@ search PATH "phrase"`. Search returns overlapping windows for orientation. Correct names against the audio and written evidence. For multiple speakers use `@@CALL@@ diarize INPUT PATH/speakers.json`.

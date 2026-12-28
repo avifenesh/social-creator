@@ -38,6 +38,7 @@ jobs:
           sh setup.sh --agent all --learn auto --profile "$PROFILE" --home "$RUNNER_TEMP/social check"
           python3 tests/smoke.py "$RUNNER_TEMP/social check" "$PROFILE"
           python3 tests/creative.py "$RUNNER_TEMP/social check"
+          python3 tests/feedback.py "$RUNNER_TEMP/social check"
           python3 tests/managers.py "$RUNNER_TEMP/social check"
           python3 tests/jobs.py "$RUNNER_TEMP/social check"
       - name: Set up on Windows
@@ -53,6 +54,8 @@ jobs:
           python tests/smoke.py $location $env:PROFILE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/creative.py $location
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/feedback.py $location
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/managers.py $location
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

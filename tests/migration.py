@@ -98,7 +98,7 @@ with tempfile.TemporaryDirectory() as scratch:
             assert "rule interrupted" in str(exc)
         else:
             raise AssertionError("No rule removal")
-    assert (root / "upgrade-v1.3.1.json").is_file()
+    assert (root / "upgrade-v1.4.json").is_file()
     migrate("--rollback")
     assert json.loads((root / "report.json").read_text()) == previous
     assert not (agy / "social-taste").exists()

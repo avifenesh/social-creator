@@ -5,6 +5,8 @@ description: Write or design Facebook posts, Instagram carousels, Story sequence
 
 # Design for the placement
 
+Preview one controlled alternative in context. For photo-led work, check the actual negative space with `@@SET@@` and `@@CALL@@ creative look PHOTO`. Respect the subject, approved brand kit and final crop. If neither ink works in the tested areas, try a title outside the photo. Use [the blind workflow](../social-taste/references/edits.md) on request.
+
 Use the current brief and approved visuals. Anchor the opening to one concrete detail the viewer can see. Give them a reason to keep reading. Remove filler, validate any numbers, and finish on one useful decision or invitation.
 
 - **Facebook**. Give context in natural paragraphs, show the relevant detail in one image and use a real link when helpful. The picture need not repeat the full post.

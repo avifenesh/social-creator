@@ -95,7 +95,7 @@ async function test(browser, mobile) {
   await click('[href="#test"]');
   assert.ok(await p.locator('#test[open]').count());
   const topics = await p.locator('.pages article').evaluateAll((nodes) => nodes.map((n) => n.id));
-  assert.equal(topics.length, 9);
+  assert.equal(topics.length, 10);
   if (mobile) await click('.nav-toggle');
   await click('.mast a[href="#taste"]');
   await p.waitForSelector('article#taste:visible');
@@ -114,6 +114,13 @@ async function test(browser, mobile) {
       await copy('[data-copy="' + (await button.getAttribute('data-copy')) + '"]');
       prompts++;
     }
+    if (slug === 'edits') {
+      for(const opt of ['above','below']) {
+        await click('[data-position="'+opt+'"]');
+        assert.equal(await p.locator('[data-position][aria-pressed="true"]').count(),1);
+        assert.ok((await p.locator('#trial-answer').textContent()).includes(opt==='above'?'מעל':'מתחת'));
+      }
+    }
     if (slug === 'cover') {
       let responses = new Set();
       for (let id of [2, 1, 0]) {
@@ -131,7 +138,7 @@ async function test(browser, mobile) {
       }
     }
   }
-  assert.equal(prompts, 15);
+  assert.equal(prompts, 18);
   assert.equal(await p.locator('#next').isDisabled(), true);
   await click('#prev');
   assert.equal(await p.locator('article:visible').getAttribute('id'), 'insights');

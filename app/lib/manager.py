@@ -91,6 +91,8 @@ def database(manager, *, readonly):
 
 
 def study(db, brand, args):
+    from comparisons import reserved
+
     added = 0
     for r in load(args.file):
         check(
@@ -140,6 +142,7 @@ def study(db, brand, args):
             not db.execute("SELECT 1 FROM trials WHERE source=?", (source,)).fetchone(),
             "Reserved for a blind check",
         )
+        check(not reserved(db, source), "Reserved for a blind comparison")
         key = (brand, source, signal, channel, feature)
         detail = json.dumps(r, ensure_ascii=False, sort_keys=True)
         prior = db.execute(
@@ -218,6 +221,22 @@ def signature(db, brand, args):
     return {"brands_compared": len(brands), "candidates": shared}
 
 
+def dismiss(db, namespace, channel, element, placement):
+    """Keep the evidence for audit and deduplication, exclude it from future recall."""
+    from comparisons import has
+
+    if not has(db, "creative_notes"):
+        return 0
+    db.execute("CREATE TABLE IF NOT EXISTS creative_hidden (note INTEGER PRIMARY KEY)")
+    cur = db.execute(
+        """INSERT OR IGNORE INTO creative_hidden SELECT id FROM creative_notes
+        WHERE ((?='' AND namespace LIKE 'folder:%') OR namespace=?) AND channel=? AND element=?
+        AND (?='' OR placement=? OR placement='')""",
+        (namespace, namespace, channel, element, placement, placement),
+    )
+    return cur.rowcount
+
+
 def preference(db, brand, args):
     values = (
         "" if args.across else brand,
@@ -232,6 +251,14 @@ def preference(db, brand, args):
         "INSERT INTO revisions(brand,scope,element,placement,observation,reason,retired) VALUES(?,?,?,?,?,?,?)",
         values,
     )
+    if args.retire:
+        dismiss(
+            db,
+            "brand:" + brand if not args.across else "",
+            values[1],
+            values[2],
+            values[3],
+        )
     return {"revision": cur.lastrowid, "origin": "manager" if args.across else "brand"}
 
 
@@ -337,7 +364,10 @@ def test(db, brand, args):
         have_notes = db.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='creative_notes'"
         ).fetchone()
+        from comparisons import reserved
+
         for source in votes:
+            check(not reserved(db, source), "Already reserved for comparison")
             if have_notes:
                 check(
                     not db.execute(

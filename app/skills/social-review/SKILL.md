@@ -5,6 +5,8 @@ description: Review a social draft, compare a revision or prepare a private hand
 
 # Review before handoff
 
+For manager edits or an anonymous A/B card, use [edit review](../social-taste/references/edits.md). Keep cards private. Check the correct brand, revised or withdrawn preferences, factual parity and both options at viewing size. A vote never authorizes publication.
+
 Use `@@SET@@`. Resolve the exact draft, audience, placement and source versions. Keep owner guidance private. Confirm the right voice, source links, names, numbers, evidence and any real promise implied by the ending. Re-read any required owner guide and run its current revision check on all public words.
 
 - Run `@@CALL@@ preflight PATH`. Resolve flagged sources from written evidence. Record confirmed use by scope in sources.json. Contact sheets, captions, music, faces and voices need separate consideration. The manifest cannot grant rights or publication authority.

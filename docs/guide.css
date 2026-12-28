@@ -2008,3 +2008,45 @@ dialog .icon-button {
     flex-direction: row;
   }
 }
+
+.cover-test {
+  display: flex;
+  gap: clamp(12px, 3vw, 24px);
+  justify-content: center;
+  direction: ltr;
+  margin: 1.15rem 0;
+}
+.cover-test button {
+  width: min(47%, 224px);
+  color: var(--secondary);
+  padding: 0 0 6px;
+  border: none;
+  background: none;
+  font: 500 1rem Heebo, sans-serif;
+  cursor: pointer;
+}
+.cover-test .trial-photo {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  aspect-ratio: 4/5;
+  background: #f8efdf;
+  margin-bottom: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  outline: 1px solid var(--rule);
+  outline-offset: 3px;
+}
+.trial-title {
+  font: 400 10cqw/1.25 Levin, serif;
+  color: #603620;
+  display: grid;
+  place-items: center;
+  height: 22%;
+  direction: rtl;
+}
+.cover-test .frame { display: block; height: 78%; --y: 20%; }
+.cover-test button:hover .trial-photo,
+.cover-test button[aria-pressed='true'] .trial-photo { outline: 2px solid var(--pencil); }
+.cover-test + .aside { min-height: 3.5em; }
+#taste a[href='#edits'] { text-decoration: underline; text-underline-offset: 4px; }

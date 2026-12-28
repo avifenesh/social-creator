@@ -284,3 +284,12 @@ window.addEventListener('afterprint', () =>
     item.open = false;
   }),
 );
+
+for (const button of all('[data-position]')) {
+  button.addEventListener('click', () => {
+    for (const other of all('[data-position]')) other.setAttribute('aria-pressed', String(button === other));
+    one('#trial-answer').textContent = button.dataset.position === 'above'
+      ? '״בחרתי בכותרת מעל לתמונה כדי שיקראו אותה לפני שיראו את הספל. זה נכון רק לקאבר הזה.״'
+      : '״בחרתי בכותרת מתחת לתמונה כי אני רוצה שהספל יתפוס את העין ראשון. נסה את זה גם בקאבר הבא של המותג.״';
+  });
+}
