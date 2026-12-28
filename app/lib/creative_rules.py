@@ -140,7 +140,7 @@ def amend(before, old, host, path, block):
     return None if not after and old["created"] else after
 
 
-def install(home, launcher, hosts, manager, *, remove=False, plan=False):
+def install(home, launcher, hosts, manager, *, remove=False, plan=False, keep=()):
     previous = read(home)
     path_check(home, config(home))
     if previous:
@@ -177,8 +177,11 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False):
             paused=previous.get("paused", False),
         )
     records = dict(previous.get("rules", {}))
+    retained = {k: v for k, v in records.items() if k in keep}
     changes = []
     for host in sorted(set(hosts) | set(records)):
+        if remove and host in retained:
+            continue
         path = target(home, host)
         old = records.get(host)
         block = rule(launcher)
@@ -200,9 +203,15 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False):
             check(original is not None, "Unexpected Codex instruction path")
             path_check(home, original)
             if not original.exists():
-                if remove:
+                # A rename can move the intact block along with the user's text.
+                path_check(home, path)
+                candidate = content(path) or b""
+                if START.encode() in candidate or END.encode() in candidate:
+                    old = dict(old, path=str(path))
+                elif remove:
                     continue
-                old = None
+                else:
+                    old = None
             elif remove:
                 path = original
             elif path != original:
@@ -227,9 +236,12 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False):
             prefix = "\n\n" if before else ""
             old = {"path": str(path), "created": before is None, "prefix": prefix}
             after = (before or b"") + (prefix + block).encode()
-        records[host] = dict(old, block=old["prefix"] + block)
+        records[host] = dict(old, path=str(path), block=old["prefix"] + block)
         changes.append((path, before, after))
-    state = {} if remove else dict(state, rules=records)
+    if remove:
+        state = dict(previous, rules=retained) if retained else {}
+    else:
+        state = dict(state, rules=records)
     if not plan:
         applied = []
         try:

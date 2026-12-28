@@ -160,6 +160,13 @@ with tempfile.TemporaryDirectory() as area:
     override.unlink()
     call("enable", "noa", "--host", "all")
     assert "creative context" in cx.read_text()
+    cx.rename(override)
+    call("remove")
+    assert override.read_bytes() == owner and not cx.exists()
+    call("enable", "noa", "--host", "all")
+    override.rename(cx)
+    call("enable", "noa", "--host", "all")
+    assert cx.read_text().count("creative context") == 1
     override.write_text("Owner override")
     call("remove")
     assert override.read_text() == "Owner override"

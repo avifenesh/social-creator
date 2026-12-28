@@ -833,7 +833,8 @@ def update(release, rollback_rules=None):
         history = dict(destination=release, report=previous, originals={})
         if "app/lib/creative_rules.py" in old:
             module = runpy.run_path(str(SRC / "app/lib/creative_rules.py"))
-            history["retain_learning"] = module["owns"](HOME, LAUNCHER)
+            if module["owns"](HOME, LAUNCHER):
+                history["prior_rules"] = sorted(module["read"](HOME)["rules"])
     check(
         content(ROOT / "managed.txt") in (prior_edition.encode(), release.encode()),
         "Unrecognized installation marker",
@@ -940,6 +941,9 @@ def update(release, rollback_rules=None):
         len(staged),
         "managed files",
     )
+    prior_rules = history.get("prior_rules", ())
+    if rollback_rules:
+        rollback_rules(keep=prior_rules, plan=True)
     if args.plan:
         return
     if fresh:
@@ -959,8 +963,8 @@ def update(release, rollback_rules=None):
     def restore():
         history["complete"] = False
         write(journal, json.dumps(history, ensure_ascii=False))
-        if rollback_rules and not history.get("retain_learning"):
-            rollback_rules()
+        if rollback_rules:
+            rollback_rules(keep=prior_rules)
         apply(0)
         # Only prune empty directories created for previously absent skills.
         for host in added:
@@ -1038,15 +1042,13 @@ def main():
         manager=args.learn,
         remove=args.rollback,
     )
-    configure(**options, plan=True)
-    say(
-        "Remove managed creative rules"
-        if args.rollback
-        else "Enable local creative memory for",
-        *hosts,
-    )
     if args.rollback:
-        return install_or_upgrade(release, rollback_rules=lambda: configure(**options))
+        say("Restore previous creative registrations")
+        return install_or_upgrade(
+            release, rollback_rules=lambda **kw: configure(**options, **kw)
+        )
+    configure(**options, plan=True)
+    say("Enable local creative memory for", *hosts)
     partial = False
     try:
         install_or_upgrade(release)

@@ -106,6 +106,19 @@ with tempfile.TemporaryDirectory() as scratch:
     for path, content in originals():
         assert path.read_bytes() == content
     print("Recovered an interrupted host expansion and reversed a completed upgrade")
+    if (source / "app/lib/creative_rules.py").exists():
+        rules = runpy.run_path(str(source / "app/lib/creative_rules.py"))
+        original = rules["install"](home, old["LAUNCHER"], ("codex",), "noa")
+        rules["save"](home, original, dict(original, paused=True))
+        migrate("--upgrade")
+        assert set(rules["read"](home)["rules"]) == {"codex", "agy", "claude"}
+        migrate("--rollback")
+        restored = rules["read"](home)
+        assert restored == dict(original, paused=True)
+        assert not (home / ".claude/rules/social-creator.md").exists()
+        assert not (home / ".gemini/config/rules/social-creator.md").exists()
+        assert "creative context" in (home / ".codex/AGENTS.md").read_text()
+        print("Restored just the original paused Codex integration")
 
 
 with tempfile.TemporaryDirectory() as scratch:
@@ -134,5 +147,10 @@ with tempfile.TemporaryDirectory() as scratch:
             launcher = alias / kit["LAUNCHER"].relative_to(home)
             module["install"](alias, launcher, (), None, remove=True)
             assert not (home / ".codex/AGENTS.md").exists()
+            assert not module["read"](home)
+            module["install"](alias, launcher, module["HOSTS"], "noa")
+            module["install"](home, kit["LAUNCHER"], module["HOSTS"], "noa")
+            alias.unlink()
+            module["install"](home, kit["LAUNCHER"], (), None, remove=True)
             assert not module["read"](home)
     print("Kept creative memory active when an optional component failed")
