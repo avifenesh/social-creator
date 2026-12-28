@@ -1,11 +1,13 @@
 ---
 name: social-taste
-description: Learn a social manager's creative preferences across projects from examples, saves, choices and corrections. Separate brand rules and check predictions. לימוד הטעם האישי והעדפות המותג.
+description: Learn and recall creative taste from examples, design feedback and corrections. Manage automatic learning, profile selection and brand preferences. טעם אישי, תיקוני עיצוב והשהיית למידה.
 ---
 
 # Taste and brand evidence
 
-Work in the specified brand's project. Never use another client's material as a default. Use `@@SET@@`. If the account has an owner guide, retrieve it now and verify revision and claims again before delivery. Keep private notes out of public files.
+For ordinary creative work and short follow-ups, use `@@SET@@` and `@@CALL@@ creative context` even when another skill is doing the work. Add --brand KEY for an identified client. No project setup is required. If enabled, apply relevant decisions and record each meaningful user correction before answering. Keep a one-off out of the profile. Use [continuous learning](references/continuous.md) for details, controls or a change of manager. If paused, skip automatic reading and writing.
+
+For a dedicated archive review or production project, work in the specified brand's project. Never use another client's material as a default. Use `@@SET@@`. If the account has an owner guide, retrieve it now and verify revision and claims again before delivery. Keep private notes out of public files.
 
 For personal learning, returning managers, feedback to remember or an unseen comparison, read [learning](references/learning.md) first. Use the same manager ID across agents. Read `@@CALL@@ profile PATH --manager ID` before choosing. Compare what the manager says, makes, saves and turns down. Show what would change in the next edit. Only confirmed decisions become reusable defaults. Never infer a personal rule from one client's requirement.
 
@@ -17,6 +19,6 @@ For a single project or a manager who hasn't opted in, keep evidence here.
 4. When the choice actually matters, compare two small previews changing one variable, such as first frame or tone. Use the answer at its stated scope. If the client says “less salesy here”, fix this draft. Do not set a permanent ban on calls to action. If no references exist, produce a clearly provisional direction and one compact alternative from the brief.
 5. Save a brand-specific working profile in the project. Include visual examples, actual spellings, voice, available assets, source links and decisions to recheck. Apply feedback to the current deliverable immediately. Do not change global memory, the master guide or unrelated projects.
 
-Set scope first. Use one consistent topic for SCOPE, with optional `--collection NAME --placement NAME --element NAME` and `--job ID` for an exception. A literal * covers topics. Quote it in a shell. Use `@@CALL@@ resolve PATH SCOPE --collection NAME --placement NAME --element NAME` before applying feedback. Supply --job only for the matching assignment. An explicit --profile PRIOR_PROJECT may read approved preferences for the same brand. Describe which evidence affected the selection and keep hypotheses separate. If possible_conflicts contains the relevant element, ask which decision applies. No profile is shared automatically. Example: for a mug, a visible handle can be essential even if background color is incidental.
+Set scope first. Use one consistent topic for SCOPE, with optional `--collection NAME --placement NAME --element NAME` and `--job ID` for an exception. A literal * covers topics. Quote it in a shell. Use `@@CALL@@ resolve PATH SCOPE --collection NAME --placement NAME --element NAME` before applying feedback. Supply --job only for the matching assignment. An explicit --profile PRIOR_PROJECT may read approved preferences for the same brand. Describe which evidence affected the selection and keep hypotheses separate. If possible_conflicts contains the relevant element, ask which decision applies. Without continuous learning, specify the manager explicitly. Example: for a mug, a visible handle can be essential even if background color is incidental.
 
 Read the local install report at `@@REPORT@@` for available features. Keep client files local unless sharing is explicitly approved. The bundled example uses a sample font, never a default brand.

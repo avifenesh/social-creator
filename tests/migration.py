@@ -50,7 +50,8 @@ with tempfile.TemporaryDirectory() as scratch:
         return '{"ok":true,"checks":{}}'
 
     def migrate(*flags, interrupt=False):
-        kit = installer(current, "--agent", "all", *flags)
+        learn = [] if "--rollback" in flags else ["--learn", "auto"]
+        kit = installer(current, "--agent", "all", *flags, *learn)
         kit["run"] = run
         write = kit["write"]
 
@@ -78,12 +79,15 @@ with tempfile.TemporaryDirectory() as scratch:
         raise AssertionError("New host did not join migration")
     assert json.loads((root / "report.json").read_text()) == previous
     assert (root / "managed.txt").read_text() == edition
+    assert not (home / ".codex/AGENTS.md").exists()
     migrate("--upgrade")
+    assert "creative context" in (home / ".codex/AGENTS.md").read_text()
     assert (agy / "social-taste/references/learning.md").is_file()
     assert str(agy) in json.loads((root / "report.json").read_text())["locations"]
     migrate("--rollback")
     assert json.loads((root / "report.json").read_text()) == previous
     assert not (agy / "social-taste").exists()
+    assert not (home / ".codex/AGENTS.md").exists()
     for path, content in originals():
         assert path.read_bytes() == content
     print("Recovered an interrupted host expansion and reversed a completed upgrade")

@@ -55,6 +55,8 @@ async function test(browser, mobile) {
     assert.equal(new URL(p.url()).hash, '#' + id);
   };
   assert.equal(await p.locator('#install-prompt').textContent(), text);
+  assert.ok(text.includes('--learn auto'));
+  assert.ok((await p.locator('#taste').textContent()).includes('השהה את הלמידה'));
   assert.ok(
     await p.evaluate(() => {
       const ids = Array.from(document.querySelectorAll('[id]'), (n) => n.id);

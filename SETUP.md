@@ -33,9 +33,29 @@ The default profile is full. Add `--plan` to check locations and collisions befo
 
 ## Update or recover an installation
 
-Read the local report before changing a managed installation. Resolve the latest stable tag once, as for a new install. Keep the original host selection and custom path. For a ready v1.0.0 or v1.1.0 install, append `--upgrade --plan` to the command above. If the check succeeds, run it with `--upgrade` and the requested profile. The same command resumes a stopped migration. Run the normal command to repeat the current release or add the full profile. Keep the original installer until verification finishes.
+Read the local report before changing a managed installation. Resolve the latest stable tag once, as for a new install. Keep the original host selection and custom path. For a ready v1.0.0, v1.1.0 or v1.2.0 install, append `--upgrade --plan` to the command above. If the check succeeds, run it with `--upgrade` and the requested profile. The same command resumes a stopped migration. Run the normal command to repeat the current release or add the full profile. Keep the original installer until verification finishes.
 
-A changed program, skill or unrecognized edition needs review. Leave local edits in place and report their paths. Never delete an installation to force an upgrade. The migration checks each managed file and keeps a private recovery record in `~/.social-creator/upgrade-v1.2.json`. To reverse that migration, use this same installer with the original host arguments and `--rollback`. It restores the previous managed program, registrations and report. It leaves user projects and added downloads in place. Do not add another host during recovery. Additional registrations can prevent automatic rollback. Check health again. Other older editions have no automatic migration in this release.
+A changed program, skill or unrecognized edition needs review. Leave local edits in place and report their paths. Never delete an installation to force an upgrade. The migration checks each managed file and keeps a private recovery record in `~/.social-creator/upgrade-v1.3.json`. To reverse that migration, use this same installer with the original host arguments and `--rollback`. It restores the previous managed program, registrations and report. It leaves user projects and added downloads in place. Do not add another host during recovery. Additional registrations can prevent automatic rollback. Check health again. Other older editions have no automatic migration in this release.
+
+## Continuous learning
+
+The current Hebrew and English prompts explicitly request `--learn auto`. Include it with the selected host command on installation or upgrade. For example, `sh setup.sh --agent all --learn auto` on macOS or Linux and `& .\setup.ps1 --agent all --learn auto` in PowerShell. For a supported upgrade also include `--upgrade`. Use the same options with `--plan` first. Omit `--learn` for a skills-only installation. Omission does not disable existing rules. The custom host option supports manual skills only.
+
+Auto keeps the current profile, reuses the only existing profile or starts a new `personal` profile. If several exist without a selection, ask which one to use. An explicit ID can replace `auto` at first setup. Keep the same OS account and user home across agents. Use the standard host directories. The installer adds a short creative-work rule in the following locations.
+
+- [Codex](https://developers.openai.com/codex/guides/agents-md/) adds a marked section to `~/.codex/AGENTS.md` or the active non-empty `AGENTS.override.md`.
+- [Claude Code](https://code.claude.com/docs/en/memory) uses `~/.claude/rules/social-creator.md`.
+- [Antigravity](https://antigravity.google/docs/rules/) uses `~/.gemini/config/rules/social-creator.md`.
+
+The rule applies in fresh sessions that load user instructions and allow the local command. It works with ordinary creative requests and other skills. No background process reads your chats. The agent still needs local command and file permissions. The editor saves brief descriptions of choices, rejections and edits. It keeps tentative hints separate from explicit preferences. Only generic personal preferences carry across brands. Use a different brand key for each client. Unbranded hints stay in the exact working directory's private scope.
+
+Ask in normal language to pause, resume, view or retire a preference. The following arguments follow the installed `social-edit` launcher. Settings are in `~/.local/share/social-creator/creative.json`. A fresh shell may need the full launcher path shown below.
+
+- `creative status` reports the active ID and registrations. `creative context --brand KEY` shows what can affect an edit.
+- `creative pause` stops automatic recall and recording across hosts. `creative resume` restores them.
+- `creative use ID` changes the default. `creative use ID --here` assigns this directory only. `creative unbind` removes that assignment. Each tool uses its working directory.
+- `creative remove` removes the managed rules and activation settings, preserving the private profiles. `creative enable ID --host all` can re-enable all three hosts. Substitute `codex`, `agy` or `claude` to register a single host. A rollback to an earlier version removes these rules. Changes inside a managed block stop automatic removal.
+- In a new conversation, give the agent a recurring personal design preference and one exception. Open another session and request an ordinary draft. Verify the preference affected it, the exception stayed behind and the agent can explain its choice.
 
 ## Local taste profiles
 

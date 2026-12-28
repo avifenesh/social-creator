@@ -253,8 +253,11 @@ def current(rows):
 
 
 def profile(db, brand, args):
+    from creative import hints
+
     rows = history(db, brand)
     out = {
+        "creative_hints": hints(db, "brand:" + brand),
         "manager": args.manager,
         "brand": brand,
         "rules": current(rows),

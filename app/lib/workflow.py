@@ -364,6 +364,9 @@ def commands(s):
 
     import manager
 
+    import creative
+
+    creative.commands(s)
     manager.commands(cmd)
     q = cmd("resolve", resolve, "Read applicable preferences and exceptions")
     q.add_argument("scope")

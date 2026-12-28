@@ -11,6 +11,7 @@ TOP = (
     "install.py",
     "v1-manifest.json",
     "v1.1-manifest.json",
+    "v1.2-manifest.json",
     "setup.sh",
     "setup.ps1",
     "SETUP.md",

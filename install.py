@@ -7,6 +7,7 @@ import json
 import os
 import platform
 import re
+import runpy
 import shutil
 import subprocess
 import tarfile
@@ -16,8 +17,9 @@ import zipfile
 from pathlib import Path
 from time import monotonic
 
-VERSION = "v1.2.0"
+VERSION = "v1.3.0"
 PREVIOUS = {
+    "9677734585865a0511e339a0e46775665a6764361eace9025c76bba6273d3d71": "v1.2-manifest.json",
     "df2221f1435e4c3b88e5b4c3a8c1ef58115ddbd23b27a2277c4bce67396ea5b5": "v1.1-manifest.json",
 }
 LEGACY = "9d8d3154650e67e074a7da532d372aa9ccb4146ca5e63dd68872f57508eaef90"
@@ -46,12 +48,17 @@ parser.add_argument(
     default="both",
 )
 parser.add_argument("--skills-dir", type=Path, help="For a custom skills host")
+parser.add_argument(
+    "--learn",
+    metavar="ID",
+    help="Enable continuous creative memory for this agent with a manager ID or auto",
+)
 parser.add_argument("--plan", action="store_true")
 change = parser.add_mutually_exclusive_group()
 change.add_argument(
     "--upgrade",
     action="store_true",
-    help="Upgrade a managed v1.0.0 or v1.1.0 installation or resume an interrupted upgrade",
+    help="Upgrade a managed v1.0.0, v1.1.0 or v1.2.0 installation or resume an interrupted upgrade",
 )
 change.add_argument(
     "--rollback",
@@ -256,6 +263,11 @@ def verified():
         sha(SRC / "v1.1-manifest.json")
         == "4b6dfb24cec2ab7cd5a597fcc70455cd0363b2000c53e61a2a02f067b1440792",
         "Unexpected v1.1 compatibility manifest",
+    )
+    check(
+        sha(SRC / "v1.2-manifest.json")
+        == "284f240eee15a497dd2ce4d6d397c63a2b3e58396a0ed988183e272d98013b8a",
+        "Unexpected v1.2 compatibility manifest",
     )
     payload = {k: v for k, v in files.items() if k.startswith("app/")}
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
@@ -770,7 +782,7 @@ def content(path):
 
 
 def update(release):
-    journal = ROOT / "upgrade-v1.2.json"
+    journal = ROOT / "upgrade-v1.3.json"
     check(not journal.is_symlink(), "Preserve linked recovery data")
     prior_edition = (
         read(journal)["report"]["edition"]
@@ -990,13 +1002,56 @@ def update(release):
 
 def main():
     release = verified()
+    if not args.learn and not args.rollback:
+        return install_or_upgrade(release)
+    check(
+        not (args.rollback and args.learn), "Do not activate learning during rollback"
+    )
+    check(
+        args.rollback or args.agent != "custom",
+        "Use a supported host for continuous memory",
+    )
+    module = runpy.run_path(str(SRC / "app/lib/creative_rules.py"))
+    configure = module["install"]
+    hosts = {"all": module["HOSTS"], "both": ("codex", "claude")}.get(
+        args.agent, (args.agent,)
+    )
+    if args.rollback:
+        if module["read"](HOME).get("launcher") != str(LAUNCHER):
+            return install_or_upgrade(release)
+        hosts = ()
+    options = dict(
+        home=HOME,
+        launcher=LAUNCHER,
+        hosts=hosts,
+        manager=args.learn,
+        remove=args.rollback,
+    )
+    configure(**options, plan=True)
+    say(
+        "Remove managed creative rules"
+        if args.rollback
+        else "Enable local creative memory for",
+        *hosts,
+    )
+    install_or_upgrade(release)
+    if not args.plan:
+        report.clear()
+        state = configure(**options)
+        say(
+            "Continuous creative memory",
+            "enabled" if state and not state["paused"] else "off",
+        )
+
+
+def install_or_upgrade(release):
     marker = ROOT / "managed.txt"
     check(
         not ROOT.is_symlink() and not marker.is_symlink(),
         "Preserve linked tool directory",
     )
     current = marker.read_text().strip() if marker.is_file() else None
-    journal = ROOT / "upgrade-v1.2.json"
+    journal = ROOT / "upgrade-v1.3.json"
     check(not journal.is_symlink(), "Preserve linked recovery data")
     interrupted = journal.is_file() and not read(journal).get("complete")
     if args.rollback or (args.upgrade and (current in PREVIOUS or interrupted)):
