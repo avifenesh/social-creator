@@ -123,7 +123,14 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False):
     if remove and not previous:
         return {}
     if manager == "auto":
-        existing = list((config(home).parent / "profiles").glob("manager-*.sqlite3"))
+        vault = Path(
+            os.environ.get("SOCIAL_CREATOR_PROFILES", config(home).parent / "profiles")
+        )
+        check(
+            vault.is_absolute() and not vault.is_symlink(),
+            "Use an absolute private profile directory",
+        )
+        existing = list(vault.glob("manager-*.sqlite3"))
         check(
             previous or len(existing) < 2, "Choose the manager ID for this OS account"
         )
@@ -145,6 +152,12 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False):
     changes = []
     for host in sorted(set(hosts) | set(records)):
         path = target(home, host)
+        if remove and host == "codex" and host in records:
+            path = Path(records[host]["path"])
+            check(
+                path in (home / ".codex/AGENTS.md", home / ".codex/AGENTS.override.md"),
+                "Unexpected Codex instruction path",
+            )
         path_check(home, path)
         before = content(path)
         old = records.get(host)
@@ -157,6 +170,12 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False):
                 "Host instruction path changed. Review " + str(path),
             )
             prior = old["block"].encode()
+            check(
+                old["prefix"] in ("", "\n\n")
+                and START.encode() in prior
+                and prior.endswith((END + "\n").encode()),
+                "Invalid rule record",
+            )
             check(
                 before is not None
                 and before.count(prior) == 1

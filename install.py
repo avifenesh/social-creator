@@ -781,7 +781,7 @@ def content(path):
     return path.read_bytes() if path.exists() else None
 
 
-def update(release):
+def update(release, rollback_rules=None):
     journal = ROOT / "upgrade-v1.3.json"
     check(not journal.is_symlink(), "Preserve linked recovery data")
     prior_edition = (
@@ -950,6 +950,8 @@ def update(release):
     def restore():
         history["complete"] = False
         write(journal, json.dumps(history, ensure_ascii=False))
+        if rollback_rules:
+            rollback_rules()
         apply(0)
         # Only prune empty directories created for previously absent skills.
         for host in added:
@@ -1034,6 +1036,8 @@ def main():
         else "Enable local creative memory for",
         *hosts,
     )
+    if args.rollback:
+        return install_or_upgrade(release, rollback_rules=lambda: configure(**options))
     install_or_upgrade(release)
     if not args.plan:
         report.clear()
@@ -1044,7 +1048,7 @@ def main():
         )
 
 
-def install_or_upgrade(release):
+def install_or_upgrade(release, rollback_rules=None):
     marker = ROOT / "managed.txt"
     check(
         not ROOT.is_symlink() and not marker.is_symlink(),
@@ -1056,7 +1060,7 @@ def install_or_upgrade(release):
     interrupted = journal.is_file() and not read(journal).get("complete")
     if args.rollback or (args.upgrade and (current in PREVIOUS or interrupted)):
         wanted = TARGETS.copy()
-        update(release)
+        update(release, rollback_rules)
         if args.rollback or args.plan:
             return
         for target in wanted:

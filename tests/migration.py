@@ -84,6 +84,21 @@ with tempfile.TemporaryDirectory() as scratch:
     assert "creative context" in (home / ".codex/AGENTS.md").read_text()
     assert (agy / "social-taste/references/learning.md").is_file()
     assert str(agy) in json.loads((root / "report.json").read_text())["locations"]
+    unlink = Path.unlink
+
+    def interrupt_rule(path, *args, **kwargs):
+        if path == home / ".claude/rules/social-creator.md":
+            raise OSError("rule interrupted")
+        return unlink(path, *args, **kwargs)
+
+    with patch.object(Path, "unlink", interrupt_rule):
+        try:
+            migrate("--rollback")
+        except OSError as exc:
+            assert "rule interrupted" in str(exc)
+        else:
+            raise AssertionError("No rule removal")
+    assert (root / "upgrade-v1.3.json").is_file()
     migrate("--rollback")
     assert json.loads((root / "report.json").read_text()) == previous
     assert not (agy / "social-taste").exists()

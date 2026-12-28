@@ -2,6 +2,7 @@
 
 import csv
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -317,6 +318,10 @@ def choices(file):
     return votes
 
 
+def item_id(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
 def test(db, brand, args):
     pending = db.execute(
         "SELECT id,predictions FROM checks WHERE brand=? AND result IS NULL", (brand,)
@@ -329,7 +334,17 @@ def test(db, brand, args):
             "INSERT INTO checks(brand,version,predictions) VALUES(?,?,?)",
             (brand, json.dumps(version), json.dumps(votes)),
         )
+        have_notes = db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='creative_notes'"
+        ).fetchone()
         for source in votes:
+            if have_notes:
+                check(
+                    not db.execute(
+                        "SELECT 1 FROM creative_notes WHERE item=?", (item_id(source),)
+                    ).fetchone(),
+                    "Use unseen examples with new IDs",
+                )
             for table in ("samples", "trials"):
                 check(
                     not db.execute(
