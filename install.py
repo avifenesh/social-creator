@@ -17,8 +17,9 @@ import zipfile
 from pathlib import Path
 from time import monotonic
 
-VERSION = "v1.3.0"
+VERSION = "v1.3.1"
 PREVIOUS = {
+    "4f08d61c750cc409a2941a7b9fc74119180af2d3e831f1a87b6a4461592219aa": "v1.3-manifest.json",
     "9677734585865a0511e339a0e46775665a6764361eace9025c76bba6273d3d71": "v1.2-manifest.json",
     "df2221f1435e4c3b88e5b4c3a8c1ef58115ddbd23b27a2277c4bce67396ea5b5": "v1.1-manifest.json",
 }
@@ -58,7 +59,7 @@ change = parser.add_mutually_exclusive_group()
 change.add_argument(
     "--upgrade",
     action="store_true",
-    help="Upgrade a managed v1.0.0, v1.1.0 or v1.2.0 installation or resume an interrupted upgrade",
+    help="Upgrade a managed v1.0.0, v1.1.0, v1.2.0 or v1.3.0 installation or resume an interrupted upgrade",
 )
 change.add_argument(
     "--rollback",
@@ -268,6 +269,11 @@ def verified():
         sha(SRC / "v1.2-manifest.json")
         == "284f240eee15a497dd2ce4d6d397c63a2b3e58396a0ed988183e272d98013b8a",
         "Unexpected v1.2 compatibility manifest",
+    )
+    check(
+        sha(SRC / "v1.3-manifest.json")
+        == "a3691387bc735ed795aeabddbf1f409201c7ce7873c165a8cf436a8a5c117f6d",
+        "Unexpected v1.3 compatibility manifest",
     )
     payload = {k: v for k, v in files.items() if k.startswith("app/")}
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
@@ -782,7 +788,7 @@ def content(path):
 
 
 def update(release, rollback_rules=None):
-    journal = ROOT / "upgrade-v1.3.json"
+    journal = ROOT / "upgrade-v1.3.1.json"
     check(not journal.is_symlink(), "Preserve linked recovery data")
     prior_edition = (
         read(journal)["report"]["edition"]
@@ -825,6 +831,9 @@ def update(release, rollback_rules=None):
             "Finish or repair the original installation before upgrading",
         )
         history = dict(destination=release, report=previous, originals={})
+        if "app/lib/creative_rules.py" in old:
+            module = runpy.run_path(str(SRC / "app/lib/creative_rules.py"))
+            history["retain_learning"] = module["owns"](HOME, LAUNCHER)
     check(
         content(ROOT / "managed.txt") in (prior_edition.encode(), release.encode()),
         "Unrecognized installation marker",
@@ -950,7 +959,7 @@ def update(release, rollback_rules=None):
     def restore():
         history["complete"] = False
         write(journal, json.dumps(history, ensure_ascii=False))
-        if rollback_rules:
+        if rollback_rules and not history.get("retain_learning"):
             rollback_rules()
         apply(0)
         # Only prune empty directories created for previously absent skills.
@@ -1019,7 +1028,7 @@ def main():
         args.agent, (args.agent,)
     )
     if args.rollback:
-        if module["read"](HOME).get("launcher") != str(LAUNCHER):
+        if not module["owns"](HOME, LAUNCHER):
             return install_or_upgrade(release)
         hosts = ()
     options = dict(
@@ -1038,7 +1047,17 @@ def main():
     )
     if args.rollback:
         return install_or_upgrade(release, rollback_rules=lambda: configure(**options))
-    install_or_upgrade(release)
+    partial = False
+    try:
+        install_or_upgrade(release)
+    except SystemExit as exc:
+        if (
+            exc.code != 2
+            or report.get("status") != "partial"
+            or report.get("components", {}).get("editor") != "ready"
+        ):
+            raise
+        partial = True
     if not args.plan:
         report.clear()
         state = configure(**options)
@@ -1046,6 +1065,9 @@ def main():
             "Continuous creative memory",
             "enabled" if state and not state["paused"] else "off",
         )
+
+    if partial:
+        raise SystemExit(2)
 
 
 def install_or_upgrade(release, rollback_rules=None):
@@ -1055,7 +1077,7 @@ def install_or_upgrade(release, rollback_rules=None):
         "Preserve linked tool directory",
     )
     current = marker.read_text().strip() if marker.is_file() else None
-    journal = ROOT / "upgrade-v1.3.json"
+    journal = ROOT / "upgrade-v1.3.1.json"
     check(not journal.is_symlink(), "Preserve linked recovery data")
     interrupted = journal.is_file() and not read(journal).get("complete")
     if args.rollback or (args.upgrade and (current in PREVIOUS or interrupted)):

@@ -112,12 +112,40 @@ def path_check(home, path):
         path = path.parent
 
 
+def owns(home, launcher):
+    owner = read(home).get("launcher")
+    return bool(owner) and Path(owner).resolve() == launcher.resolve()
+
+
+def amend(before, old, host, path, block):
+    check(
+        Path(old["path"]).resolve() == path.resolve(),
+        "Host instruction path changed. Review " + str(path),
+    )
+    prior = old["block"].encode()
+    check(
+        old["prefix"] in ("", "\n\n")
+        and START.encode() in prior
+        and prior.endswith((END + "\n").encode()),
+        "Invalid rule record",
+    )
+    check(
+        before is not None
+        and before.count(prior) == 1
+        and (host == "codex" or before == prior),
+        "Preserving edited rule at " + str(path),
+    )
+    replacement = (old["prefix"] + block).encode() if block else b""
+    after = before.replace(prior, replacement, 1)
+    return None if not after and old["created"] else after
+
+
 def install(home, launcher, hosts, manager, *, remove=False, plan=False):
     previous = read(home)
     path_check(home, config(home))
     if previous:
         check(
-            previous["launcher"] == str(launcher),
+            owns(home, launcher),
             "Another editor owns continuous learning. Use its creative remove command first.",
         )
     if remove and not previous:
@@ -152,40 +180,41 @@ def install(home, launcher, hosts, manager, *, remove=False, plan=False):
     changes = []
     for host in sorted(set(hosts) | set(records)):
         path = target(home, host)
-        if remove and host == "codex" and host in records:
-            path = Path(records[host]["path"])
-            check(
-                path in (home / ".codex/AGENTS.md", home / ".codex/AGENTS.override.md"),
-                "Unexpected Codex instruction path",
-            )
-        path_check(home, path)
-        before = content(path)
         old = records.get(host)
         block = rule(launcher)
         if host == "agy":
             block = "---\ntrigger: always_on\n---\n\n" + block
+        if old and host == "codex":
+            recorded = Path(old["path"]).resolve()
+            original = next(
+                (
+                    f
+                    for f in (
+                        home / ".codex/AGENTS.md",
+                        home / ".codex/AGENTS.override.md",
+                    )
+                    if f.resolve() == recorded
+                ),
+                None,
+            )
+            check(original is not None, "Unexpected Codex instruction path")
+            path_check(home, original)
+            if not original.exists():
+                if remove:
+                    continue
+                old = None
+            elif remove:
+                path = original
+            elif path != original:
+                prior = content(original)
+                changes.append(
+                    (original, prior, amend(prior, old, host, original, None))
+                )
+                old = None
+        path_check(home, path)
+        before = content(path)
         if old:
-            check(
-                old["path"] == str(path),
-                "Host instruction path changed. Review " + str(path),
-            )
-            prior = old["block"].encode()
-            check(
-                old["prefix"] in ("", "\n\n")
-                and START.encode() in prior
-                and prior.endswith((END + "\n").encode()),
-                "Invalid rule record",
-            )
-            check(
-                before is not None
-                and before.count(prior) == 1
-                and (host == "codex" or before == prior),
-                "Preserving edited rule at " + str(path),
-            )
-            replacement = (old["prefix"] + block).encode() if not remove else b""
-            after = before.replace(prior, replacement, 1)
-            if not after and old["created"]:
-                after = None
+            after = amend(before, old, host, path, None if remove else block)
         else:
             check(not remove, "Missing rule registration")
             check(

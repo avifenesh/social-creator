@@ -98,7 +98,7 @@ with tempfile.TemporaryDirectory() as scratch:
             assert "rule interrupted" in str(exc)
         else:
             raise AssertionError("No rule removal")
-    assert (root / "upgrade-v1.3.json").is_file()
+    assert (root / "upgrade-v1.3.1.json").is_file()
     migrate("--rollback")
     assert json.loads((root / "report.json").read_text()) == previous
     assert not (agy / "social-taste").exists()
@@ -106,3 +106,33 @@ with tempfile.TemporaryDirectory() as scratch:
     for path, content in originals():
         assert path.read_bytes() == content
     print("Recovered an interrupted host expansion and reversed a completed upgrade")
+
+
+with tempfile.TemporaryDirectory() as scratch:
+    home = Path(scratch).resolve()
+    kit = installer(current, "--agent", "all", "--learn", "auto")
+
+    def partial(*args, **kwargs):
+        kit["report"].update(
+            status="partial", components={"editor": "ready", "ocr": "missing"}
+        )
+        raise SystemExit(2)
+
+    kit["install"] = partial
+    try:
+        kit["main"]()
+    except SystemExit as exc:
+        assert exc.code == 2
+    else:
+        raise AssertionError("Partial installation reported success")
+    assert "creative context" in (home / ".codex/AGENTS.md").read_text()
+    if sys.platform != "win32":
+        with tempfile.TemporaryDirectory() as links:
+            alias = Path(links) / "home"
+            alias.symlink_to(home, target_is_directory=True)
+            module = runpy.run_path(str(current / "app/lib/creative_rules.py"))
+            launcher = alias / kit["LAUNCHER"].relative_to(home)
+            module["install"](alias, launcher, (), None, remove=True)
+            assert not (home / ".codex/AGENTS.md").exists()
+            assert not module["read"](home)
+    print("Kept creative memory active when an optional component failed")

@@ -155,6 +155,12 @@ with tempfile.TemporaryDirectory() as area:
     cc.write_bytes(cc.read_bytes().split(b"Owner addition")[0])
     override = cx.parent / "AGENTS.override.md"
     override.write_text("Owner override")
+    call("enable", "noa", "--host", "all")
+    assert cx.read_bytes() == owner and "creative context" in override.read_text()
+    override.unlink()
+    call("enable", "noa", "--host", "all")
+    assert "creative context" in cx.read_text()
+    override.write_text("Owner override")
     call("remove")
     assert override.read_text() == "Owner override"
     assert cx.read_bytes() == owner and not cc.exists() and not agy.exists()

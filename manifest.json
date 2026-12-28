@@ -1,12 +1,12 @@
 {
-  "SETUP.md": "2d2e4fa95b9429e5a087ec2b2022624e3f018fd24edcb9eef1582c502e867229",
+  "SETUP.md": "fb6e71325bdb7cf8ee61b2b2b20ae20132a77c9fc165115ce0852c9c394d441d",
   "app/assets.json": "65dae6dca2adb05732d7dbea3d1871090a618de3c7dc566666ba1c95eacc00df",
   "app/ffmpeg.json": "6c26b95e3bf86da923502e4baf54e4ad3a6cdb8d4221e6bbb6a84be4d4b1eef4",
   "app/fonts/Plex-LICENSE.txt": "4f1931d64d9f7d035c7f03707650e2620ac1f6208bd9941c043f0db311a8130e",
   "app/fonts/plex.ttf": "f475dabd5cf4e641bbf18dd6a5204788ca35e2dda09ac451af91e11c23b5f568",
   "app/lib/capabilities.csv": "f9b009bf281de5fcf2510a481c2c9c54d1c85a6fac3d3dd464502591f01492b8",
-  "app/lib/creative.py": "745b784a63bcd9acd8100f30f71dcbb9643a0954bc9c306e29d7959db0a89edc",
-  "app/lib/creative_rules.py": "76886bfa7905f85af5a2caa3d701c2b3ce84bb17b661c26575445d9b5c87970e",
+  "app/lib/creative.py": "29e21d2f216cfe22bee2c15df6f47fc544b893f337b555db9c838fde64f7a0a7",
+  "app/lib/creative_rules.py": "9eeae0dd4c9cf39244f5e25f3434401a9dff09595bc5f9b49a930f66a218501f",
   "app/lib/generate.py": "fe44d5d243396a4c87c14813fa66b4b0144b1e6015103e94d84aedd13879efdb",
   "app/lib/image.py": "e43c91f8d4ac402e507eb3b1d248628ea2c82b50d5ffca4ad9ed0db7d4cd0636",
   "app/lib/layout.cjs": "31808f09bab35fb80f225d27b6d66914b79e9d6d9cbb5e3d7414ba8ee0df375f",
@@ -132,12 +132,13 @@
   "app/vendor/ffmpeg-skill/templates/x.json": "6ab1ffa9166302d954ac89561d72a57b9d73a62249cbd3530999f1cd3c6fb545",
   "app/vendor/ffmpeg-skill/templates/youtube-shorts.json": "883c5e6fb7660f50068a46986ef0d0a1f9471c4657e529cc4a22dbc9106c943e",
   "app/vendor/ffmpeg-skill/templates/youtube.json": "aad2a9f7ec6a262d6fc7ee4fe3ea7aa531d6c26907f26a7577227d58ef12a716",
-  "install.py": "da93596028b39468f293634fcee6205ba7f5e3ae7fc92f5052b97a2d05d01798",
+  "install.py": "67c73391a396873d0dd6a684585d64f2745d8b461ea6fd0e3a5291bc7b50251d",
   "prompt-en.txt": "8230ffb5f75384488968aa5947d772db968daebb24620b3a08b62120c6926500",
-  "prompt-he.txt": "43ad7c209ac7fb3a39b6173fefab7800ae5cd6e0298e2d2611805aa5ee4460e3",
+  "prompt-he.txt": "7c32a7961b8a0d41fc6497636d858b2da5d592ea95038c3b9273ee65b6bc3b91",
   "setup.ps1": "a2df53d8c4b42af1658e85d8be88bf939c596e59ba24182465b42d20ce98a5b3",
   "setup.sh": "8e8b9e59caf12a5df52d448cc5eaacc16800d137e409b7bb75d39285e383f700",
   "v1-manifest.json": "9d8d3154650e67e074a7da532d372aa9ccb4146ca5e63dd68872f57508eaef90",
   "v1.1-manifest.json": "4b6dfb24cec2ab7cd5a597fcc70455cd0363b2000c53e61a2a02f067b1440792",
-  "v1.2-manifest.json": "284f240eee15a497dd2ce4d6d397c63a2b3e58396a0ed988183e272d98013b8a"
+  "v1.2-manifest.json": "284f240eee15a497dd2ce4d6d397c63a2b3e58396a0ed988183e272d98013b8a",
+  "v1.3-manifest.json": "a3691387bc735ed795aeabddbf1f409201c7ce7873c165a8cf436a8a5c117f6d"
 }

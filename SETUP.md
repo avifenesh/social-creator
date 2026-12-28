@@ -33,9 +33,9 @@ The default profile is full. Add `--plan` to check locations and collisions befo
 
 ## Update or recover an installation
 
-Read the local report before changing a managed installation. Resolve the latest stable tag once, as for a new install. Keep the original host selection and custom path. For a ready v1.0.0, v1.1.0 or v1.2.0 install, append `--upgrade --plan` to the command above. If the check succeeds, run it with `--upgrade` and the requested profile. The same command resumes a stopped migration. Run the normal command to repeat the current release or add the full profile. Keep the original installer until verification finishes.
+Read the local report before changing a managed installation. Resolve the latest stable tag once, as for a new install. Keep the original host selection and custom path. For a ready v1.0.0, v1.1.0, v1.2.0 or v1.3.0 install, append `--upgrade --plan` to the command above. If the check succeeds, run it with `--upgrade` and the requested profile. The same command resumes a stopped migration. Run the normal command to repeat the current release or add the full profile. Keep the original installer until verification finishes.
 
-A changed program, skill or unrecognized edition needs review. Leave local edits in place and report their paths. Never delete an installation to force an upgrade. The migration checks each managed file and keeps a private recovery record in `~/.social-creator/upgrade-v1.3.json`. To reverse that migration, use this same installer with the original host arguments and `--rollback`. It restores the previous managed program, registrations and report. It leaves user projects and added downloads in place. Do not add another host during recovery. Additional registrations can prevent automatic rollback. Check health again. Other older editions have no automatic migration in this release.
+A changed program, skill or unrecognized edition needs review. Leave local edits in place and report their paths. Never delete an installation to force an upgrade. The migration checks each managed file and keeps a private recovery record in `~/.social-creator/upgrade-v1.3.1.json`. To reverse that migration, use this same installer with the original host arguments and `--rollback`. It restores the previous managed program, registrations and report. It leaves user projects and added downloads in place. Do not add another host during recovery. Additional registrations can prevent automatic rollback. Check health again. Other older editions have no automatic migration in this release.
 
 ## Continuous learning
 
@@ -54,7 +54,7 @@ Ask in normal language to pause, resume, view or retire a preference. The follow
 - `creative status` reports the active ID and registrations. `creative context --brand KEY` shows what can affect an edit.
 - `creative pause` stops automatic recall and recording across hosts. `creative resume` restores them.
 - `creative use ID` changes the default. `creative use ID --here` assigns this directory only. `creative unbind` removes that assignment. Each tool uses its working directory.
-- `creative remove` removes the managed rules and activation settings, preserving the private profiles. `creative enable ID --host all` can re-enable all three hosts. Substitute `codex`, `agy` or `claude` to register a single host. A rollback to an earlier version removes these rules. Changes inside a managed block stop automatic removal.
+- `creative remove` removes the managed rules and activation settings, preserving the private profiles. `creative enable ID --host all` can re-enable all three hosts. Substitute `codex`, `agy` or `claude` to register a single host. A rollback removes new registrations. If the original release already had continuous learning active, the integration stays in place. Changes inside a managed block stop automatic removal.
 - In a new conversation, give the agent a recurring personal design preference and one exception. Open another session and request an ordinary draft. Verify the preference affected it, the exception stayed behind and the agent can explain its choice.
 
 ## Local taste profiles
