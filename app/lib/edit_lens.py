@@ -60,18 +60,22 @@ def fingerprint(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def count(n, unit):
+    return f"{n} {unit}" if n == 1 else f"{n} {unit}s"
+
+
 def caption_features(path):
     content = caption(path)
     lines = [s.strip() for s in content.splitlines() if s.strip()]
     first = re.split(r"(?<=[.!?…؟])\s+", lines[0], maxsplit=1)[0]
     tags = len(re.findall(r"(?<!\w)#\w+", content))
     return {
-        "length": f"{len(content.split())} words",
-        "lines": f"{len(lines)} nonempty lines",
+        "length": count(len(content.split()), "word"),
+        "lines": count(len(lines), "nonempty line"),
         "opening": "question" if re.search(r"[?؟]", first) else "statement",
-        "first-beat": f"{len(first.split())} words in opening sentence",
-        "questions": f"{len(re.findall('[?؟]', content))} question marks",
-        "tags": f"{tags} hashtags",
+        "first-beat": count(len(first.split()), "word") + " in opening sentence",
+        "questions": count(len(re.findall("[?؟]", content)), "question mark"),
+        "tags": count(tags, "hashtag"),
         "closing": "ends with a question"
         if lines[-1].rstrip('״”" ').endswith(("?", "؟"))
         else "no closing question",

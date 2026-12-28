@@ -5,6 +5,7 @@ import html
 import io
 import os
 import secrets
+import tempfile
 from pathlib import Path
 
 from manager import check, item_id
@@ -92,40 +93,54 @@ def preview(path, typ):
     else:
         lens.timeline(path)
         opts = ["-map_metadata", "-1", "-map_chapters", "-1", "-sn", "-dn"]
-        if typ == "video":
-            payload = lens.media(
-                path,
-                *opts,
-                "-map",
-                "0:V:0",
-                "-map",
-                "0:a:0?",
-                "-c:v",
-                "libx264",
-                "-crf",
-                "16",
-                "-threads",
-                "2",
-                "-preset",
-                "veryfast",
-                "-pix_fmt",
-                "yuv420p",
-                "-vf",
-                "pad=ceil(iw/2)*2:ceil(ih/2)*2",
-                "-c:a",
-                "aac",
-                "-movflags",
-                "frag_keyframe+empty_moov",
-                "-f",
-                "mp4",
-                "pipe:1",
+        # The muxer needs a seekable file to finalize the duration and seek table.
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / (
+                "preview.mp4" if typ == "video" else "preview.flac"
             )
-            tag, mime = "video", "video/mp4"
-        else:
-            payload = lens.media(
-                path, *opts, "-map", "0:a:0", "-c:a", "flac", "-f", "flac", "pipe:1"
-            )
-            tag, mime = "audio", "audio/flac"
+            if typ == "video":
+                lens.media(
+                    path,
+                    *opts,
+                    "-map",
+                    "0:V:0",
+                    "-map",
+                    "0:a:0?",
+                    "-c:v",
+                    "libx264",
+                    "-crf",
+                    "16",
+                    "-threads",
+                    "2",
+                    "-preset",
+                    "veryfast",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-vf",
+                    "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+                    "-c:a",
+                    "aac",
+                    "-movflags",
+                    "+faststart",
+                    "-f",
+                    "mp4",
+                    str(output),
+                )
+                tag, mime = "video", "video/mp4"
+            else:
+                lens.media(
+                    path,
+                    *opts,
+                    "-map",
+                    "0:a:0",
+                    "-c:a",
+                    "flac",
+                    "-f",
+                    "flac",
+                    str(output),
+                )
+                tag, mime = "audio", "audio/flac"
+            payload = output.read_bytes()
     data = base64.b64encode(payload).decode("ascii")
     src = f"data:{mime};base64,{data}"
     if tag == "img":

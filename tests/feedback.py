@@ -1,11 +1,14 @@
 """End-to-end file measurements, isolated profiles and a reviewer-blind ballot."""
 
+import base64
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
 import tempfile
+import wave
 from pathlib import Path
 
 repository = Path(__file__).resolve().parents[1]
@@ -261,6 +264,32 @@ assert edit_lens.crop_hint(still,still.crop((w//8,h//8,7*w//8,7*h//8))) is not N
         "--item",
         "pictures",
     )
+    wavs = [work / "first.wav", work / "second.wav"]
+    for count, path in enumerate(wavs, 1):
+        with wave.open(str(path), "wb") as f:
+            f.setparams((1, 2, 8000, 0, "NONE", ""))
+            f.writeframes(bytes(16000 * count))
+    run(
+        "compare",
+        *wavs,
+        "--channel",
+        "sound",
+        "--element",
+        "duration",
+        "--out",
+        work / "audio.html",
+        "--item",
+        "audio",
+    )
+    streams = re.findall(
+        r'audio/flac;base64,([^"]+)', (work / "audio.html").read_text(encoding="utf-8")
+    )
+    assert len(streams) == 2
+    # FLAC STREAMINFO stores the total number of samples in its low 36 bits.
+    assert sorted(
+        int.from_bytes(base64.b64decode(payload)[21:26], "big") & ((1 << 36) - 1)
+        for payload in streams
+    ) == [8000, 16000]
     if len(sys.argv) > 1:
         clip = root / "example/sample.mp4"
         assert run("look", clip)["in_input_order"][0]["frames"]

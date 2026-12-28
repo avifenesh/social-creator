@@ -32,6 +32,10 @@ output{display:block;padding:14px 0;color:var(--ink);overflow-wrap:anywhere}
 <small dir="ltr">PAIR_CODE</small>
 </footer>
 <script>
+const media=document.querySelectorAll('audio,video');
+for (const item of media) item.addEventListener('play',()=>{
+  for (const other of media) if(other!==item) other.pause();
+});
 const answer=document.querySelector('output'), copy=document.querySelector('#copy');
 const buttons=document.querySelectorAll('nav button');
 for (const b of buttons) {
